@@ -1,0 +1,29 @@
+HOW TO USE
+1. Open ChatGPT and paste STYLE + ROUND 1 as one message. Save the picture.
+2. In the SAME chat, send ROUND 2, then ROUND 3, then ROUND 4 (same chat = same style).
+3. Name the pictures bg1.png, bg2.png, bg3.png, bg4.png and put them in this folder (my_backgrounds).
+4. Start the game. They load by themselves. Delete a file to get the built-in picture back.
+
+----- STYLE + ROUND 1 -----
+Create a wide landscape image, 1536x1024, to use as the distant background of a 3D game. I will ask for 4 pictures in the same style.
+
+Style for all 4: cinematic matte painting mixed with Chinese Song dynasty landscape painting, semi-realistic, soft volumetric light, deep layers of misty mountains, rich detail, elegant and slightly mysterious. Muted colours: indigo blue, warm beige, smoke grey, antique gold.
+
+Layout rules for all 4:
+- The waterline sits a little below the middle of the picture.
+- The bottom quarter is only calm water with soft reflections and mist.
+- The main subject is in the middle. The top left corner is plain sky.
+- The left and right edges fade into mist and distant hills, with nothing large touching the edges.
+- Far view only: no foreground, no floor, no railing, no tree branches close to the camera.
+- No people, no text, no calligraphy, no seal stamp, no border, no watermark.
+
+Picture 1, "Gentle Breeze": early morning over a still lake. Pale golden sunlight breaks through thin mist. Layered blue-grey mountains, with one small far-away pagoda on a hill in the middle. Light ripples on the water. Calm, quiet, fresh.
+
+----- ROUND 2 -----
+Same style, same size and same layout rules. Picture 2, "Interwoven": late afternoon, warm amber light. A winding river flows between steep mountains toward the viewer and becomes calm water at the bottom. Glowing ribbons of mist weave between the peaks and cross each other like threads. A tiny far-away village with a few lit windows in the middle. Feeling: separate clues slowly connecting.
+
+----- ROUND 3 -----
+Same style, same size and same layout rules. Picture 3, "Rising Wind": a storm gathers at dusk. Dramatic dark indigo clouds swirl across the sky, and a pale moon is half hidden behind them near the middle. Jagged mountains, wind-blown mist and small leaves flying far away. Dark, restless water at the bottom with a faint silver reflection. Tense, but not too black: keep the mid-tones visible.
+
+----- ROUND 4 -----
+Same style, same size and same layout rules. Picture 4, "The Wind Stops": a clear, silent night. A large glowing full moon stands over a mirror-still lake, a little left of the middle, with its long reflection in the water. Soft blue mountains, thin low mist, a few stars, and many tiny floating lanterns far away on the water. Peaceful, the truth finally revealed.

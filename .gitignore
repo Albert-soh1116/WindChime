@@ -1,0 +1,6 @@
+# made again by Godot when the project is opened
+.godot/
+# slingshot and camera setup of this one computer
+camera_sling/settings.json
+__pycache__/
+*.log
