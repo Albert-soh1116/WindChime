@@ -23,9 +23,15 @@ REAL SLINGSHOT WITH A CAMERA (optional)
 - Spare way with its own window: Play_with_camera.bat. Use only one of the two at a time.
 - The normal Play.bat with the mouse works as before.
 
+LEVEL PICKER
+- Home page button 选择关卡: five cards, start any act. Card pictures: art/levels (made with --thumbs=DIR).
+
+COURSE (Chinese, for beginners)
+- docs/教程/00_从这里开始.md
+
 STAFF KEYS
 - 1-5  jump to an act (testing)
-- Esc  back to the title screen
+- Esc  pause panel (continue / restart / choose act / home page); the 退出 button at the top right does the same
 - R    restart the current round
 - F11  switch fullscreen / window
 - V    first-person aiming on / off

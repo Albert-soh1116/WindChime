@@ -81,7 +81,7 @@ func _bells(c: CanvasItem, a: float) -> void:
 	var order: bool = game.LEVELS[game.level].get("order", false)
 	for i in n:
 		var b: Node2D = game.bells[i]
-		var p := Vector2(game.W - 52 - (n - 1 - i) * 50, 40)
+		var p := Vector2(game.W - 186 - (n - 1 - i) * 50, 40)      # left of the 退出 button
 		var beat := 0.5 + 0.5 * sin(game.level_t * 4.0)
 		var col := Color(GOLD, a) if b.done else (Color(PALE, a * (0.65 + 0.35 * beat)) if b.lit else Color(PALE, 0.28 * a))
 		var pts := PackedVector2Array([p + Vector2(-5, -13), p + Vector2(5, -13), p + Vector2(9, -2), p + Vector2(11, 8), p + Vector2(15, 13), p + Vector2(-15, 13), p + Vector2(-11, 8), p + Vector2(-9, -2)])
@@ -92,7 +92,7 @@ func _bells(c: CanvasItem, a: float) -> void:
 		c.draw_polyline(pts, col, 1.8, true)
 		c.draw_circle(p + Vector2(0, 17), 2.6, col)
 		if order and not b.done:
-			_text(c, game.font_title, ["一", "二", "三", "四"][i], p + Vector2(-9, 44), 18, col)
+			_text(c, game.font_title, "一二三四五六七八"[mini(i, 7)], p + Vector2(-9, 44), 18, col)
 
 ## Wind gauge, top left: arrow = now, bar = seconds until it turns, small arrow = what comes next.
 func _wind(c: CanvasItem, a: float) -> void:

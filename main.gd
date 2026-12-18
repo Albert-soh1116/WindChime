@@ -1,7 +1,7 @@
 extends Node2D
 ## 风铃弹珠 — single-player carnival game for the 《器语无声》 exhibition.
 ## Pull the slingshot back, let the bronze bead bounce, and ring the wind chime under the eave.
-## Keys for booth staff: Esc = back to title, R = restart this round, F11 = fullscreen.
+## Keys for booth staff: Esc = pause panel (back to title from there), 1-5 = go to that act, R = restart this round, F11 = fullscreen.
 
 # ===================== Booth settings (edit freely) =====================
 const GAME_TITLE := "风铃弹珠"
@@ -35,6 +35,7 @@ const Chime := preload("res://chime.gd")
 const View3D := preload("res://view3d.gd")
 const Home := preload("res://home.gd")
 const SlingSetup := preload("res://sling_setup.gd")
+const Menu := preload("res://menu.gd")
 ## Volume of the background music in dB (0 = full, -10 = quieter). Press M in game to mute.
 const MUSIC_DB := -9.0
 ## Own music: put music.mp3 or music.ogg in the game folder and it plays instead of the built-in music.
@@ -62,6 +63,7 @@ const C_DARK := Color("4a3d30")
 
 var corner_mat: ShaderMaterial          # dark corners and speed lines
 ## The five acts. Every act is another place with another rule.
+##   rule        short rule on the card in the level picker
 ##   scene       which place: 0 gate, 1 cave, 2 cliff, 3 snow temple, 4 street (LOOKS in view3d.gd, places.gd)
 ##   bells       at = hook, cord = length, move = slides this far to both sides, period = seconds for one round trip
 ##   order       true = only the shining bell counts, one after the other
@@ -71,6 +73,7 @@ var corner_mat: ShaderMaterial          # dark corners and speed lines
 var LEVELS: Array = [
 	{
 		"title": "第一幕 · 雾隐山门", "scene": 0,
+		"rule": "1 个风铃 · 顺风",
 		"story": "微风拂过，檐下风铃轻轻摇曳，清脆的铃声打破了沉寂。",
 		"tip": "往后拉弹弓，跟着光点瞄准。越过木柱，敲响山门下的风铃。",
 		"wind_plan": [[60.0, 35.0]],
@@ -81,6 +84,7 @@ var LEVELS: Array = [
 	},
 	{
 		"title": "第二幕 · 暮雨老街", "scene": 4,
+		"rule": "3 个风铃 · 没有风\n大鼓可以把铜珠弹高",
 		"story": "风铃随风摆动，铃声此起彼落。看似无关的线索，在一次次碰撞中慢慢交织。",
 		"tip": "三个风铃，先敲哪个都行。招牌会挡路，大鼓可以把铜珠弹上去！",
 		"wind_plan": [[60.0, 0.0]],
@@ -92,6 +96,7 @@ var LEVELS: Array = [
 	},
 	{
 		"title": "第三幕 · 悬崖栈道", "scene": 2,
+		"rule": "2 个风铃\n每 4 秒换一次风向",
 		"story": "风势渐强，铃声逐渐急促。隐藏的秘密，内心的欲望，无法释怀的执念，相继浮现。",
 		"tip": "每 4 秒换一次风向，换两次就停 2 秒。金色光点是顺风，蓝色是逆风。",
 		"wind_plan": [[4.0, 190.0], [4.0, -190.0], [2.0, 0.0]],
@@ -102,6 +107,7 @@ var LEVELS: Array = [
 	},
 	{
 		"title": "第四幕 · 地宫石窟", "scene": 1,
+		"rule": "3 个风铃 · 没有风\n按顺序敲，第二个会移动",
 		"story": "循着那声若有若无的铃响，众人走进山腹。石像低头不语，烛火照出旧日的秘密。",
 		"tip": "地下没有风。要照一、二、三的顺序，敲响发光的那个。第二个会左右移动！",
 		"wind_plan": [[60.0, 0.0]],
@@ -113,6 +119,7 @@ var LEVELS: Array = [
 	},
 	{
 		"title": "终幕 · 雪顶古寺", "scene": 3,
+		"rule": "3 个风铃 · 狂风\n15 秒后风会停",
 		"story": "直到最后，所有故事重新交汇，真相终于浮现。风渐渐停下，风铃不再摇晃。",
 		"tip": "风最猛，每 3 秒换向。撑到第 15 秒，风就会完全停下。",
 		"wind_plan": [[3.0, 230.0], [3.0, -230.0]], "calm_after": 15.0,
@@ -214,6 +221,8 @@ var press_pos := Vector2.ZERO
 var pull := Vector2.ZERO
 var home: Home
 var setup: SlingSetup
+var menu: Menu
+var best: Array[int] = []      # best stars of every act since the game was started (shown in the level picker)
 var armed := false       # pulled far enough to shoot
 var put_back := false    # pulled, then brought back to the start: letting go cancels
 var level_t := 0.0
@@ -258,6 +267,7 @@ var solve_mode := -1
 var solve_hits := {}
 var shot_dir := ""
 var demo_dir := ""
+var thumb_dir := ""
 
 ## Real slingshot watched by a camera (optional, see camera_sling).
 var sling_in := PacketPeerUDP.new()
@@ -272,6 +282,10 @@ func _ready() -> void:
 	font_title.font_names = PackedStringArray(["KaiTi", "STKaiti", "Kaiti SC", "SimSun", "Microsoft YaHei"])
 	stars.resize(LEVELS.size())
 	stars.fill(0)
+	best.resize(LEVELS.size())
+	best.fill(0)
+	# the pause panel stops the tree: the bead, the bells and the 3D view stand still, menus and sound go on
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_make_sounds()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--solve="):
@@ -280,13 +294,17 @@ func _ready() -> void:
 			shot_dir = a.get_slice("=", 1)
 		elif a.begins_with("--demo="):
 			demo_dir = a.get_slice("=", 1)
+		elif a.begins_with("--thumbs="):
+			thumb_dir = a.get_slice("=", 1)
 	world = Node2D.new()
 	world.visible = false        # flat physics, never drawn; view3d.gd shows it in 3D
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
 	if solve_mode < 0:
 		view = View3D.new()
 		view.follow = FOLLOW_CAM
 		view.first_person = FIRST_PERSON
+		view.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(view)
 		view.setup(self)
 	if solve_mode < 0:
@@ -315,10 +333,11 @@ func _ready() -> void:
 	home = Home.new(self)
 	hud = Hud.new(self)
 	setup = SlingSetup.new(self)
+	menu = Menu.new(self)
 	_build_level(0, solve_mode < 0)
 	state = S.TITLE
 	_start_ambience()
-	if solve_mode < 0 and shot_dir == "" and demo_dir == "":
+	if solve_mode < 0 and shot_dir == "" and demo_dir == "" and thumb_dir == "":
 		sling_in.bind(4765, "127.0.0.1")
 	if solve_mode >= 0:
 		_run_solver.call_deferred()
@@ -326,6 +345,8 @@ func _ready() -> void:
 		_run_shots.call_deferred()
 	elif demo_dir != "":
 		_run_demo.call_deferred()
+	elif thumb_dir != "":
+		_run_thumbs.call_deferred()
 
 func _make_sounds() -> void:
 	var bells := []
@@ -605,7 +626,7 @@ func _show_result(win: bool) -> void:
 		return
 	var my := token
 	for k in stars[level]:
-		get_tree().create_timer(0.45 + k * 0.38).timeout.connect(func() -> void:
+		get_tree().create_timer(0.45 + k * 0.38, false).timeout.connect(func() -> void:
 			if my == token and state == S.RESULT:
 				_play(snd["star"], -5.0, 1.0 + k * 0.12)
 				shake = maxf(shake, 0.15))
@@ -636,7 +657,21 @@ func _advance() -> void:
 		S.END:
 			_to_title()
 
+## Starts act i (0 = first) from the level picker or the keys 1-5. Stars count from here on.
+func play_level(i: int) -> void:
+	menu.close()
+	stars.fill(0)
+	_build_level(i)
+	_enter_intro()
+
+func restart_level() -> void:
+	menu.close()
+	stars[level] = 0
+	_build_level(level)
+	_enter_intro()
+
 func _to_title() -> void:
+	menu.close()
 	_build_level(0, true)
 	state = S.TITLE
 	shown_t = 0.0
@@ -690,7 +725,7 @@ func _ball_done() -> void:
 	_play(snd["lose"], -9.0)
 	if balls_left == 1:
 		var my := token
-		get_tree().create_timer(0.7).timeout.connect(func() -> void:
+		get_tree().create_timer(0.7, false).timeout.connect(func() -> void:
 			if my == token and state == S.PLAY and not won:
 				_play(snd["heartbeat"], -4.0))
 
@@ -744,8 +779,9 @@ func _on_chime_rung(body: Node, c: Node2D) -> void:
 	if view != null:
 		view.burst(at, 90, 4.2)
 	stars[level] = clampi(balls_left + 1, 1, 3)
+	best[level] = maxi(best[level], stars[level])
 	var my := token
-	get_tree().create_timer(2.2).timeout.connect(func() -> void:
+	get_tree().create_timer(2.2, false).timeout.connect(func() -> void:
 		if my == token and state == S.PLAY:
 			_show_result(true))
 
@@ -842,7 +878,7 @@ func _toggle_fullscreen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _input(event: InputEvent) -> void:
-	if solve_mode >= 0 or shot_dir != "" or demo_dir != "":
+	if solve_mode >= 0 or shot_dir != "" or demo_dir != "" or thumb_dir != "":
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		idle_t = 0.0
@@ -850,18 +886,18 @@ func _input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if setup.open:
 					setup.close_page()
+				elif menu.is_open():
+					menu.back()
+				elif state in [S.INTRO, S.PLAY, S.RESULT]:
+					menu.open_pause()
 				else:
 					_to_title()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				if not setup.open:
-					stars.fill(0)
-					_build_level(event.keycode - KEY_1)
-					_enter_intro()
+					play_level(event.keycode - KEY_1)
 			KEY_R:
 				if state in [S.INTRO, S.PLAY, S.RESULT]:
-					stars[level] = 0
-					_build_level(level)
-					_enter_intro()
+					restart_level()
 			KEY_C:
 				if view != null:
 					view.follow = not view.follow
@@ -873,12 +909,14 @@ func _input(event: InputEvent) -> void:
 			KEY_F11:
 				_toggle_fullscreen()
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-				if state == S.TITLE and not setup.open:
+				if state == S.TITLE and not setup.open and not menu.is_open():
 					_advance()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		idle_t = 0.0
 		if event.pressed:
+			if menu.pressed(event.position):          # the 退出 button, the pause panel and the level picker
+				return
 			if state == S.TITLE:
 				home.pressed(event.position)
 			elif state == S.PLAY:
@@ -897,6 +935,9 @@ func _input(event: InputEvent) -> void:
 		if event.position.distance_to(idle_mouse) > 8.0:      # a shaking table is not a player
 			idle_mouse = event.position
 			idle_t = 0.0
+		menu.mouse_moved(event.position)
+		if menu.is_open():
+			return
 		if state == S.TITLE:
 			home.mouse_moved(event.position)
 		if aiming:
@@ -912,6 +953,10 @@ func _read_camera_sling(delta: float) -> void:
 			continue
 		sling_seen = 0.0
 		if setup.open:              # trying the slingshot on the setup page, not playing
+			continue
+		if menu.is_open():          # a shot closes the menu: back to the game or to the home page
+			if part[0] == "fire":
+				menu.close()
 			continue
 		var v := Vector2(part[1].to_float(), part[2].to_float()).limit_length(1.0) * MAX_PULL
 		if part[0] == "hi":
@@ -950,6 +995,8 @@ func _drop_sling() -> void:
 		pull = Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
+	if get_tree().paused:
+		return
 	level_t += delta
 	if state == S.PLAY and not won:
 		wind_time += delta
@@ -1069,6 +1116,7 @@ func _process(delta: float) -> void:
 		_read_camera_sling(delta / maxf(Engine.time_scale, 0.05))
 	setup.update(delta / maxf(Engine.time_scale, 0.05))
 	hud.update(minf(0.05, delta / maxf(Engine.time_scale, 0.05)))
+	menu.update(minf(0.05, delta / maxf(Engine.time_scale, 0.05)))
 	shown_t += delta
 	idle_t += delta / maxf(Engine.time_scale, 0.05)
 	for r in rings:
@@ -1262,6 +1310,7 @@ func _draw_ui(c: CanvasItem) -> void:
 			hud.draw_end(c)
 	if state != S.TITLE:
 		hud.draw_bars(c)
+	menu.draw(c)
 	var left := IDLE_BACK_TO_TITLE - idle_t
 	if state in [S.INTRO, S.PLAY, S.RESULT] and left < 10.0:
 		var r := Rect2(W / 2 - 250, 24, 500, 54)
@@ -1347,6 +1396,16 @@ func _run_shots() -> void:
 		await _shot("e%d.png" % (i + 1))
 		pull = Vector2.ZERO
 		aiming = false
+		if i == 1:
+			menu.open_pause()
+			await get_tree().create_timer(0.8).timeout
+			await _shot("pause.png")
+			menu.panel = "pick"
+			menu.from_title = false
+			menu.t = 0.0
+			await get_tree().create_timer(1.2).timeout
+			await _shot("pick_game.png")
+			menu.close()
 		print("FPS act %d: %d" % [i + 1, Engine.get_frames_per_second()])
 		state = S.TITLE
 	view.first_person = cam_was
@@ -1355,6 +1414,12 @@ func _run_shots() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _shot("help.png")
 	home.help = false
+	best.assign([3, 2, 0, 1, 0])
+	menu.open_picker(true)
+	menu.hover = "L2"
+	await get_tree().create_timer(1.6).timeout
+	await _shot("pick.png")
+	menu.close()
 	stars.assign([3, 2, 3, 2, 1])
 	state = S.PLAY
 	_show_result(true)
@@ -1408,6 +1473,18 @@ func _run_demo() -> void:
 	state = S.END
 	shown_t = 0.0
 	await get_tree().create_timer(4.0, true, false, true).timeout
+	get_tree().quit()
+
+## godot --path . -- --thumbs=DIR : saves one clean picture of every place for the level picker.
+func _run_thumbs() -> void:
+	ui.visible = false
+	fx.visible = false
+	for i in LEVELS.size():
+		home.show_scene(i)
+		home.fade = 0.0
+		home.scene_t = 0.0
+		await get_tree().create_timer(2.5).timeout
+		await _shot_to(thumb_dir, "l%d.png" % (i + 1))
 	get_tree().quit()
 
 func _shot_to(dir: String, file: String) -> void:

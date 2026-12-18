@@ -36,7 +36,7 @@ func show_scene(i: int) -> void:
 		game.view.snap_camera()
 
 func update(delta: float) -> void:
-	if game.setup.open:
+	if game.setup.open or game.menu.is_open():      # the scenery waits while a page is open
 		fade = maxf(0.0, fade - delta / 0.9)
 	elif help:
 		help_t += delta
@@ -60,8 +60,9 @@ func buttons() -> Array:
 	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	return [
 		["start", Rect2(64, 566, 236, 66), "拉弓开始" if game.sling_words() else "开始游戏"],
-		["help", Rect2(316, 574, 116, 50), "怎么玩"],
-		["sling", Rect2(446, 574, 124, 50), "弹弓设定"],
+		["levels", Rect2(316, 574, 124, 50), "选择关卡"],
+		["help", Rect2(454, 574, 104, 50), "怎么玩"],
+		["sling", Rect2(572, 574, 124, 50), "弹弓设定"],
 		["prev", Rect2(60, 498, 34, 40), "‹"],
 		["next", Rect2(330, 498, 34, 40), "›"],
 		["sound", Rect2(1030, 36, 104, 38), "声音：关" if game.muted else "声音：开"],
@@ -99,6 +100,9 @@ func pressed(p: Vector2) -> void:
 	match _at(p):
 		"start":
 			game._advance()
+		"levels":
+			hover = ""
+			game.menu.open_picker(true)
 		"help":
 			open_help()
 		"sling":
@@ -206,7 +210,7 @@ func draw(c: CanvasItem) -> void:
 			if id == "sling":      # green lamp = slingshot connected
 				c.draw_circle(r.position + Vector2(r.size.x - 4, 4), 7.0, Color(ink, ba))
 				c.draw_circle(r.position + Vector2(r.size.x - 4, 4), 5.0, Color("7fd27a" if game.setup.connected() else "8a8f99", ba))
-			var big: bool = id in ["help", "sling"]
+			var big: bool = id in ["help", "sling", "levels"]
 			_mid(c, game.font_title if big else game.font_ui, b[2], r, 24 if big else 17, Color(Color("f1e7d2").lerp(ink, k), ba))
 	# the five places
 	var name_: String = game.LEVELS[scene_i]["title"].get_slice(" · ", 1)
@@ -249,11 +253,11 @@ func _draw_help(c: CanvasItem) -> void:
 	var n: int = game.BALLS_PER_LEVEL
 	var cw := 960.0 / (n + 1)
 	var y0 := r.position.y + 466
-	_mid(c, game.font_title, "铜珠 = 铃数 + 2", Rect2(r.position.x + 50, y0 - 20, cw, 40), 28, Color(ink, a))
-	for i in n:
+	_mid(c, game.font_title, "铜珠 = 铃数 + %d" % (n - 1), Rect2(r.position.x + 50, y0 - 20, cw, 40), 28 if n <= 3 else 19, Color(ink, a))
+	for i in n:      # works for any BALLS_PER_LEVEL: a round gives 3 stars at most
 		var x := r.position.x + 50 + cw * (i + 1)
-		c.draw_string(game.font_ui, Vector2(x + 10, y0 + 8), ["全中", "失手 1 次", "失手 2 次"][i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(ink, a))
-		c.draw_string(game.font_ui, Vector2(x + 128, y0 + 9), "★".repeat(n - i), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(C_SEAL, a))
+		c.draw_string(game.font_ui, Vector2(x + 10, y0 + 8), "全中" if i == 0 else "失手 %d 次" % i, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(ink, a))
+		c.draw_string(game.font_ui, Vector2(x + 128, y0 + 9), "★".repeat(clampi(n - i, 1, 3)), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(C_SEAL, a))
 	var gifts := PackedStringArray()
 	for p in game.PRIZES:
 		if p[0] > 0:
