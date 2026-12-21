@@ -80,6 +80,7 @@ var leaves: CPUParticles3D
 var lamps: Array = []
 var roof_rect := Rect2()
 
+var lean := Vector2.ZERO      # mouse position from main.gd: the camera leans a little after it
 var cam_pos := Vector3(6, 4, 11)
 var cam_look := Vector3(6.4, 3.5, 0)
 var cam_fov := 38.0
@@ -1800,6 +1801,12 @@ func _update_camera(dt: float) -> void:
 			look += Vector3(0, sin(clock * 1.9), cos(clock * 1.3)) * 0.03 * (stretch - 0.8) * 5.0
 	else:
 		facing = 1.0
+	# the picture follows the mouse a little, like looking around (main.gd keeps lean at 0 while aiming and flying)
+	var side_ := cam.global_transform.basis.x
+	pos += side_ * lean.x * 0.42 + Vector3.UP * -lean.y * 0.24
+	look += side_ * lean.x * 0.12 + Vector3.UP * -lean.y * 0.08
+	if round_idx == 4:                           # the old street ends in a wall: the camera stays in front of it
+		pos.x = minf(pos.x, 12.3)
 	var k := 1.0 - exp(-rate * dt)
 	if snap:
 		snap = false

@@ -63,6 +63,7 @@ func buttons() -> Array:
 		["levels", Rect2(316, 574, 124, 50), "选择关卡"],
 		["help", Rect2(454, 574, 104, 50), "怎么玩"],
 		["sling", Rect2(572, 574, 124, 50), "弹弓设定"],
+		["settings", Rect2(710, 574, 124, 50), "游戏设置"],
 		["prev", Rect2(60, 498, 34, 40), "‹"],
 		["next", Rect2(330, 498, 34, 40), "›"],
 		["sound", Rect2(1030, 36, 104, 38), "声音：关" if game.muted else "声音：开"],
@@ -108,6 +109,9 @@ func pressed(p: Vector2) -> void:
 		"sling":
 			hover = ""
 			game.setup.show_page()
+		"settings":
+			hover = ""
+			game.menu.open_settings(true)
 		"prev", "next":
 			game._play(game.snd["click"], -8.0)
 			show_scene(posmod(scene_i + (1 if _at(p) == "next" else -1), game.LEVELS.size()))
@@ -210,7 +214,7 @@ func draw(c: CanvasItem) -> void:
 			if id == "sling":      # green lamp = slingshot connected
 				c.draw_circle(r.position + Vector2(r.size.x - 4, 4), 7.0, Color(ink, ba))
 				c.draw_circle(r.position + Vector2(r.size.x - 4, 4), 5.0, Color("7fd27a" if game.setup.connected() else "8a8f99", ba))
-			var big: bool = id in ["help", "sling", "levels"]
+			var big: bool = id in ["help", "sling", "levels", "settings"]
 			_mid(c, game.font_title if big else game.font_ui, b[2], r, 24 if big else 17, Color(Color("f1e7d2").lerp(ink, k), ba))
 	# the five places
 	var name_: String = game.LEVELS[scene_i]["title"].get_slice(" · ", 1)

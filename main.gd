@@ -36,6 +36,8 @@ const View3D := preload("res://view3d.gd")
 const Home := preload("res://home.gd")
 const SlingSetup := preload("res://sling_setup.gd")
 const Menu := preload("res://menu.gd")
+const Options := preload("res://options.gd")
+const Helper := preload("res://helper.gd")
 ## Volume of the background music in dB (0 = full, -10 = quieter). Press M in game to mute.
 const MUSIC_DB := -9.0
 ## Own music: put music.mp3 or music.ogg in the game folder and it plays instead of the built-in music.
@@ -274,6 +276,20 @@ var sling_in := PacketPeerUDP.new()
 var sling_seen := 99.0
 var sling_aiming := false
 
+## 游戏设置 and the two helper programs (hand tracker, RGB light), see options.gd and helper.gd.
+var opt := Options.new()
+var hand := Helper.new("hand_camera", 4768, 4769)
+var rgb := Helper.new("rgb_light", 4770, 4771)
+var test_pull := 0.0          # pull from the camera while the settings page is open (0..1)
+var test_pull_t := 9.0
+var light := Color.BLACK      # colour of the RGB light right now (also drawn on the screen)
+var flash_col := Color.BLACK
+var flash_t := 0.0
+var light_sent := ""
+var light_sent_t := 0.0
+var lean := Vector2.ZERO      # where the mouse is, -1..1 from the middle of the screen
+var mouse_last := Vector2.ZERO
+
 # ------------------------------------------------------------------ setup
 
 func _ready() -> void:
@@ -296,14 +312,17 @@ func _ready() -> void:
 			demo_dir = a.get_slice("=", 1)
 		elif a.begins_with("--thumbs="):
 			thumb_dir = a.get_slice("=", 1)
+	var testing := solve_mode >= 0 or shot_dir != "" or demo_dir != "" or thumb_dir != ""
+	if not testing:
+		opt.load_cfg()
 	world = Node2D.new()
 	world.visible = false        # flat physics, never drawn; view3d.gd shows it in 3D
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
 	if solve_mode < 0:
 		view = View3D.new()
-		view.follow = FOLLOW_CAM
-		view.first_person = FIRST_PERSON
+		view.follow = FOLLOW_CAM and opt.follow
+		view.first_person = FIRST_PERSON and opt.first_person
 		view.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(view)
 		view.setup(self)
@@ -339,6 +358,9 @@ func _ready() -> void:
 	_start_ambience()
 	if solve_mode < 0 and shot_dir == "" and demo_dir == "" and thumb_dir == "":
 		sling_in.bind(4765, "127.0.0.1")
+		use_control(opt.control, false)
+		if opt.rgb:
+			rgb.start()
 	if solve_mode >= 0:
 		_run_solver.call_deferred()
 	elif shot_dir != "":
@@ -570,9 +592,12 @@ func _build_level(i: int, bare := false) -> void:
 		view.begin_level(L, L.get("scene", i), bare)
 	_set_wind_volume()
 	_add_static(Rect2(-300, GROUND_Y, W + 600, 200), 0.05, "ground")
-	_add_static(Rect2(-80, -1400, 80, 2200))
-	_add_static(Rect2(W, -1400, 80, 2200))
-	_add_static(L["roof"], 0.15, "roof")
+	# no walls you cannot see: a bead that flies past the edge or over the roof is simply gone
+	var top := roof_body(L)
+	if top.has_area():
+		_add_static(top, 0.15, "roof")
+	if L.get("scene", i) == 4:                  # the old street ends in a real wall with a round window
+		_add_static(Rect2(W, top.end.y, 80, GROUND_Y - top.end.y + 200), 0.15, "wall")
 	for r in L["walls"]:
 		_add_static(r)
 	for c in L["coins"]:
@@ -603,6 +628,9 @@ func _build_level(i: int, bare := false) -> void:
 		c.period = B.get("period", 6.0)
 		c.lit = bare or not order or k == 0
 		c.wind = wind
+		if L.get("scene", i) == 4:              # the bells must not swing into the end wall
+			var reach: float = c.cord + 90.0
+			c.swing_right = asin(clampf((W - 70.0 - c.position.x) / reach, 0.05, 0.68))
 		world.add_child(c)
 		c.rung.connect(_on_chime_rung.bind(c))
 		bells.append(c)
@@ -710,6 +738,7 @@ func _fire() -> void:
 	shot_rings = 0
 	stretch_step = 0
 	_play(snd["launch"], -8.0, clampf(pull.length() / MAX_PULL, 0.6, 1.0) + 0.2)
+	flash_light(power_colour(pull.length() / MAX_PULL), 0.7)
 
 func _ball_done() -> void:
 	if is_instance_valid(ball):
@@ -747,6 +776,7 @@ func _on_chime_rung(body: Node, c: Node2D) -> void:
 		return
 	c.done = true
 	c.lit = false
+	flash_light(Color(1.0, 0.78, 0.3), 0.9)
 	last_ring = now
 	rung_count += 1
 	shot_rings += 1
@@ -868,6 +898,96 @@ func _update_pull(v: Vector2) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and setup != null:
 		setup.stop()             # camera off together with the game
+		hand.stop()
+		if rgb.on:
+			rgb.send("rgb 0 0 0")
+		rgb.stop()
+
+## 游戏设置 → 操作方式. The real slingshot and the hand tracker both need the camera, so only one runs.
+## The mouse always works as well.
+func use_control(c: String, save := true) -> void:
+	opt.control = c
+	if save:
+		opt.save()
+	if c == "hand":
+		setup.stop()
+		hand.extra = ["--mode=" + opt.hand_kind]
+		hand.start()
+		hand.send("mode " + opt.hand_kind)
+	else:
+		hand.stop()
+		if c == "sling" and setup.has_config():
+			setup.start_quiet()
+		elif c == "mouse":
+			setup.stop()
+
+func use_rgb(on: bool) -> void:
+	opt.rgb = on
+	opt.save()
+	if on:
+		rgb.start()
+	else:
+		rgb.send("rgb 0 0 0")
+		rgb.stop()
+
+## Pull strength 0..1 -> colour of the light: cyan, yellow, orange, red.
+static func power_colour(s: float) -> Color:
+	var stops := [[0.0, Color(0.0, 1.0, 1.0)], [0.4, Color(1.0, 1.0, 0.0)], [0.7, Color(1.0, 0.55, 0.0)], [1.0, Color(1.0, 0.0, 0.0)]]
+	s = clampf(s, 0.0, 1.0)
+	for i in 3:
+		if s <= stops[i + 1][0]:
+			return (stops[i][1] as Color).lerp(stops[i + 1][1], (s - stops[i][0]) / (stops[i + 1][0] - stops[i][0]))
+	return Color(1, 0, 0)
+
+## How strong the pull is right now, 0..1 (mouse, slingshot or hand), or -1 when nobody pulls.
+func pull_power() -> float:
+	if menu.panel == "set" and menu.light_test > 0.0:       # 试灯: from cyan to red
+		return clampf(1.0 - (menu.light_test - 0.4) / 2.0, 0.0, 1.0)
+	if menu.panel == "set" and test_pull_t < 0.3:
+		return test_pull
+	if aiming and state == S.PLAY:
+		return pull.length() / MAX_PULL
+	return -1.0
+
+func flash_light(col: Color, secs := 0.6) -> void:
+	flash_col = col
+	flash_t = secs
+
+## The RGB light follows the pull; a shot and a ringing bell flash it. Also drawn on the screen.
+func _update_light(dt: float) -> void:
+	flash_t = maxf(0.0, flash_t - dt)
+	var s := pull_power()
+	var want: Color
+	if s >= 0.0:
+		want = power_colour(s)
+	elif flash_t > 0.0:
+		want = flash_col * minf(1.0, flash_t / 0.3)
+	elif state == S.PLAY:
+		want = Color(0.0, 0.22, 0.25)          # waiting for a shot: a soft cyan glow
+	else:
+		want = Color(0.16, 0.09, 0.02)         # menus and pictures: a warm ember
+	light = light.lerp(want, 1.0 - exp(-(30.0 if s >= 0.0 else 6.0) * dt))
+	if not rgb.on:
+		return
+	light_sent_t += dt
+	var msg := "rgb %d %d %d" % [roundi(light.r * 255), roundi(light.g * 255), roundi(light.b * 255)]
+	if msg != light_sent or light_sent_t > 0.5:
+		rgb.send(msg)
+		light_sent = msg
+		light_sent_t = 0.0
+
+## The mouse brushes through a bell: it swings and tinkles softly.
+func _stir_bells(p: Vector2, move: Vector2) -> void:
+	if view == null or not opt.parallax or aiming or menu.is_open() or setup.open or move.length() < 3.0:
+		return
+	for b in bells:
+		var at: Vector3 = view.bell_spot(b)
+		if view.cam.is_position_behind(at):
+			continue
+		var q: Vector2 = view.cam.unproject_position(at)
+		var r := absf(view.cam.unproject_position(at + view.cam.global_transform.basis.y * 0.6).y - q.y)
+		if p.distance_to(q) < clampf(r, 24.0, 140.0) and b.stir(signf(move.x) if absf(move.x) > 0.5 else 1.0):
+			_play(snd["bells"][randi() % 5], -20.0, randf_range(1.0, 1.08))
 
 func _toggle_sound() -> void:
 	muted = not muted
@@ -901,9 +1021,13 @@ func _input(event: InputEvent) -> void:
 			KEY_C:
 				if view != null:
 					view.follow = not view.follow
+					opt.follow = view.follow
+					opt.save()
 			KEY_V:
 				if view != null:
 					view.first_person = not view.first_person
+					opt.first_person = view.first_person
+					opt.save()
 			KEY_M:
 				_toggle_sound()
 			KEY_F11:
@@ -938,6 +1062,8 @@ func _input(event: InputEvent) -> void:
 		menu.mouse_moved(event.position)
 		if menu.is_open():
 			return
+		_stir_bells(event.position, event.position - mouse_last)
+		mouse_last = event.position
 		if state == S.TITLE:
 			home.mouse_moved(event.position)
 		if aiming:
@@ -953,6 +1079,14 @@ func _read_camera_sling(delta: float) -> void:
 			continue
 		sling_seen = 0.0
 		if setup.open:              # trying the slingshot on the setup page, not playing
+			continue
+		if menu.panel == "set":     # trying the slingshot or the hand on the settings page
+			if part[0] == "pull":
+				test_pull = Vector2(part[1].to_float(), part[2].to_float()).length()
+				test_pull_t = 0.0
+			elif part[0] == "fire":
+				flash_light(power_colour(test_pull))
+				test_pull_t = 9.0
 			continue
 		if menu.is_open():          # a shot closes the menu: back to the game or to the home page
 			if part[0] == "fire":
@@ -1049,6 +1183,15 @@ func _update_slow_mo(delta: float) -> void:
 	var real := delta / maxf(Engine.time_scale, 0.05)
 	Engine.time_scale = lerpf(Engine.time_scale, want, 1.0 - exp(-9.0 * real))
 
+## What the bead can hit up top: a roof you can see, the rock of the cave, or nothing at all.
+func roof_body(L: Dictionary) -> Rect2:
+	match int(L.get("scene", 0)):
+		0:
+			return Rect2()                       # open sky above the mountain gate
+		1:
+			return Rect2(-400, -500, W + 800, 300)   # the rock of the cave, about 9 m up
+	return L["roof"]
+
 ## The aim line shows the real flight: wind changes on the way and everything that stands in the way.
 func aim_points() -> Array:
 	return path_points(pull)
@@ -1066,12 +1209,14 @@ func path_points(pl: Vector2, every := 5) -> Array:
 		var w := breeze(wind_time + k * dt)
 		v += Vector2(w, GRAVITY) * dt
 		p += v * dt
-		if p.y > GROUND_Y - Ball.R or p.x > W or p.x < 0:
+		if p.y > GROUND_Y - Ball.R or p.x > W + 60.0 or p.x < -60.0:
 			break
 		if k % every == every - 1:
 			out.append(p)
 			aim_winds.append(w)
-		if (LEVELS[level]["roof"] as Rect2).grow(Ball.R).has_point(p):
+		if roof_body(layout).grow(Ball.R).has_point(p):
+			break
+		if layout.get("scene", level) == 4 and p.x > W - Ball.R and p.y > roof_body(layout).end.y:
 			break
 		var t := level_t + (k + 1) * dt
 		for b in bells:                       # the line ends at the bell it will ring
@@ -1115,6 +1260,16 @@ func _process(delta: float) -> void:
 	if sling_in.is_bound():
 		_read_camera_sling(delta / maxf(Engine.time_scale, 0.05))
 	setup.update(delta / maxf(Engine.time_scale, 0.05))
+	var real := minf(0.05, delta / maxf(Engine.time_scale, 0.05))
+	hand.update(real, menu.panel == "set")
+	rgb.update(real)
+	test_pull_t += real
+	_update_light(real)
+	if view != null and shot_dir == "" and demo_dir == "" and thumb_dir == "":
+		var m := get_viewport().get_mouse_position() / get_viewport().get_visible_rect().size * 2.0 - Vector2.ONE
+		var calm_: bool = not opt.parallax or aiming or is_instance_valid(ball) or menu.is_open() or setup.open
+		lean = lean.lerp(Vector2.ZERO if calm_ else m.clamp(-Vector2.ONE, Vector2.ONE), 1.0 - exp(-3.0 * real))
+		view.lean = lean
 	hud.update(minf(0.05, delta / maxf(Engine.time_scale, 0.05)))
 	menu.update(minf(0.05, delta / maxf(Engine.time_scale, 0.05)))
 	shown_t += delta
@@ -1250,6 +1405,21 @@ func _target(c: CanvasItem, p: Vector2, r: float, size_: float) -> void:
 		var s := Vector2(-d.y, d.x)
 		c.draw_colored_polygon(PackedVector2Array([p + d * (rr - 2.0), p + d * (rr + 11.0 * size_) + s * 5.0 * size_, p + d * (rr + 11.0 * size_) - s * 5.0 * size_]), gold)
 
+## The strength of the pull, in the colours of the RGB light.
+func _power_bar(c: CanvasItem, mid: Vector2, s: float, wide := 300.0, word := true) -> void:
+	var r := Rect2(mid.x - wide / 2, mid.y - 6, wide, 12)
+	c.draw_rect(r.grow(3), Color(0.02, 0.03, 0.05, 0.7))
+	var n := 30
+	for i in n:
+		var x := float(i) / n
+		if x > s:
+			break
+		c.draw_rect(Rect2(r.position.x + r.size.x * x, r.position.y, r.size.x / n + 0.5, r.size.y), power_colour(x))
+	c.draw_rect(Rect2(r.position.x + r.size.x * FIRE_PULL / MAX_PULL - 1, r.position.y - 4, 2, r.size.y + 8), Color(1, 1, 1, 0.6))
+	if word:
+		c.draw_string(font_ui, Vector2(r.position.x - 64, r.position.y + 12), "力度", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(C_WARM, 0.9))
+	c.draw_string(font_ui, Vector2(r.end.x + 12, r.position.y + 12), "%d%%" % roundi(clampf(s, 0.0, 1.0) * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, power_colour(s).lightened(0.2))
+
 func _draw_ui(c: CanvasItem) -> void:
 	if state == S.PLAY:
 		hud.draw_play(c)
@@ -1292,6 +1462,8 @@ func _draw_ui(c: CanvasItem) -> void:
 		c.draw_rect(r.grow(3), Color(Hud.GOLD, 0.75), false, 1.2)
 		c.draw_rect(Rect2(r.position, Vector2(44, 26)), Color(C_BLUE, 0.6))
 		c.draw_string(font_ui, r.position + Vector2(7, 19), "侧面", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(C_WARM, 0.95))
+	if state == S.PLAY and aiming and pull.length() > 4.0:
+		_power_bar(c, Vector2(W / 2, H - 40), pull.length() / MAX_PULL)
 	if state == S.PLAY and aiming and put_back:
 		var r := Rect2(W / 2 - 190, H - 92, 380, 50)
 		c.draw_rect(r, Color(C_BEIGE, 0.88))
@@ -1405,7 +1577,20 @@ func _run_shots() -> void:
 			menu.t = 0.0
 			await get_tree().create_timer(1.2).timeout
 			await _shot("pick_game.png")
+			menu.open_settings(false)
+			await get_tree().create_timer(0.8).timeout
+			await _shot("set_game.png")
 			menu.close()
+			# the long bell next to the end wall: hit it hard again and again, it must stay in front of the wall
+			var far := 0.0
+			var b3: Node2D = bells[2]
+			for k in 40:
+				if k % 4 == 0:
+					b3.hit(1.0, 1.25)
+				await get_tree().create_timer(0.08).timeout
+				far = maxf(far, b3.bell_center().x)
+			print("WALL act 2: bell 3 swings to x=%.0f at most (wall at %.0f), camera x=%.2f m (wall at 12.8)" % [far, W, view.cam.global_position.x])
+			await _shot("wall.png")
 		print("FPS act %d: %d" % [i + 1, Engine.get_frames_per_second()])
 		state = S.TITLE
 	view.first_person = cam_was
@@ -1414,6 +1599,16 @@ func _run_shots() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _shot("help.png")
 	home.help = false
+	opt.rgb = true
+	menu.open_settings(true)
+	test_pull = 0.62
+	test_pull_t = 0.0
+	for k in 12:
+		test_pull_t = 0.0
+		await get_tree().create_timer(0.1).timeout
+	await _shot("set.png")
+	menu.close()
+	opt.rgb = false
 	best.assign([3, 2, 0, 1, 0])
 	menu.open_picker(true)
 	menu.hover = "L2"

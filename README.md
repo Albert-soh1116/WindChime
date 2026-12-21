@@ -6,8 +6,9 @@
 
 ## 直接玩（Windows）
 
-1. 到 [Releases](../../releases/latest) 下载 `WindChime_Game.zip`
-2. 先解压，再双击 `WindChime.exe`
+**[点这里下载游戏 WindChime_Game.zip](../../releases/latest/download/WindChime_Game.zip)**，先解压，再双击 `WindChime.exe`。
+
+> 绿色按钮 Code → Download ZIP 下载的是源文件，给想修改游戏的人用。只想玩，请用上面的链接。
 
 不用安装别的东西。需要 64 位 Windows，最好有独立显卡。
 程序没有付费签名，第一次打开时 Windows 可能会显示「已保护你的电脑」。请只从这个页面下载。
@@ -26,6 +27,14 @@
 
 ![五关画面](docs/screens.jpg)
 
+## 游戏设置
+
+主页按「游戏设置」，或游戏里按 退出 → 游戏设置：
+
+- **操作方式**：鼠标、真弹弓、手势（用摄像头，手里拿一个颜色鲜艳的东西来拉弓，还在测试中）
+- **画面**：第一视角或侧面，镜头跟着珠子飞，画面和风铃跟着鼠标动
+- **RGB 灯**：接上 Arduino 灯，颜色跟着拉弓的力度，青 → 黄 → 橙 → 红。[Arduino 程序和接线图](camera_sling/WindChime_RGB)（还没用真的灯测过）
+
 ## 真弹弓（可选）
 
 可以用真的弹弓加一个摄像头来玩，做法在 [使用说明](camera_sling/使用说明.txt)。
@@ -33,7 +42,9 @@
 
 ## 修改游戏
 
-用 Godot 4.7 打开这个文件夹，按 ▶ 运行。场景是运行时用代码搭出来的，所以编辑画面里看起来是空的。
+用 Godot 4.7 打开（导入）这个文件夹，等它把图片和声音准备好，再按 ▶ 运行。也可以双击 `Play.bat`，第一次会先准备几分钟。
+手势、真弹弓和 RGB 灯要先装 Python，再运行：`pip install opencv-contrib-python pillow numpy pyserial`
+场景是运行时用代码搭出来的，所以编辑画面里看起来是空的。
 关卡在 `main.gd` 的 `LEVELS`，场景在 `places.gd`，灯光在 `view3d.gd`。更多说明在 [README.txt](README.txt)。
 
 ## 素材来源

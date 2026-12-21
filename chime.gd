@@ -17,6 +17,9 @@ var ang_vel := 0.0
 var t := 0.0
 var quiet_test := false   # solver: hundreds of test beads must not push the chime about
 var struck := 0.0   # last push, read once by view3d.gd
+var swing_left := 0.75   # how far it may swing (radians): a wall next to it stops it (set by main.gd)
+var swing_right := 0.75
+var stir_t := 0.0     # the mouse brushed it a moment ago
 
 func _ready() -> void:
 	var area := Area2D.new()
@@ -71,4 +74,20 @@ func _process(delta: float) -> void:
 	var gust := wind * 0.0025 * (1.0 + 0.6 * sin(t * 1.7) + 0.3 * sin(t * 4.3))
 	ang_vel += (-6.0 * sin(angle) - 1.1 * ang_vel - gust) * delta
 	angle += ang_vel * delta
+	# a positive angle swings the bells to the left: they knock against a wall and come back
+	if angle > swing_left:
+		angle = swing_left
+		ang_vel = -absf(ang_vel) * 0.3
+	elif angle < -swing_right:
+		angle = -swing_right
+		ang_vel = absf(ang_vel) * 0.3
 	rotation = angle
+	stir_t = maxf(0.0, stir_t - delta)
+
+## The mouse runs through the bells: a soft push, not a hit.
+func stir(dir: float) -> bool:
+	if stir_t > 0.0:
+		return false
+	stir_t = 0.45
+	hit(dir, 0.35)
+	return true

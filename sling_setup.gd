@@ -31,12 +31,23 @@ func _init(g: Node2D) -> void:
 	game = g
 
 func connected() -> bool:
-	return game.sling_seen < 1.5
+	return game.sling_seen < 1.5 and game.opt.control != "hand"     # the hand tracker sends the same words
 
 func running() -> bool:
 	return pid > 0 and t - last_info < 3.0 or connected()
 
+## The slingshot was set up once already (camera_sling/settings.json).
+func has_config() -> bool:
+	var packed := OS.get_executable_path().get_base_dir().path_join("camera_sling/settings.json")
+	return FileAccess.file_exists(packed) or FileAccess.file_exists(ProjectSettings.globalize_path("res://camera_sling/settings.json"))
+
+## 游戏设置 → 真弹弓: the camera program runs unseen, no page.
+func start_quiet() -> void:
+	_start()
+
 func show_page() -> void:
+	if game.opt.control != "sling":            # the slingshot needs the camera: the hand tracker steps aside
+		game.use_control("sling")
 	open = true
 	hover = ""
 	count = -1.0

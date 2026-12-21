@@ -4,3 +4,5 @@
 camera_sling/settings.json
 __pycache__/
 *.log
+camera_sling/hand_skin.json
+camera_sling/hand_color.json

@@ -28,6 +28,7 @@ func _ready() -> void:
 	m.bounce = 0.45
 	m.friction = 0.35
 	physics_material_override = m
+	continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE     # a fast bead must not slip through a thin wall
 	mass = 1.0
 	lock_rotation = true
 	linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE

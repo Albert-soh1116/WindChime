@@ -1,0 +1,38 @@
+﻿<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>听风 | RGB 灯接线与试灯</title>
+<style>
+body{margin:auto;max-width:840px;padding:4%;font:16px/1.75 "Microsoft YaHei",sans-serif;color:#19383c;background:#fffdf6}h1,h2{line-height:1.35}h2{font-size:21px;margin-top:30px;border-top:1px solid #b2c9c2;padding-top:16px}b,a,small{color:#06665d}small{letter-spacing:3px}li{margin:7px 0}code{background:#edf2eb;padding:3px 5px}aside{border-left:4px solid #c05b27;background:#fff1db;padding:12px}svg{width:100%;font-size:19px;font-weight:bold}ol{padding-left:24px}section{break-inside:avoid}@media print{body{font-size:13px;padding:0}article{break-before:page}}
+</style>
+<small>器语无声　 /　 听风　　硬件指南　01</small>
+<h1>让灯光跟着拉力变色</h1>
+<p>这套方案用一块 Arduino Uno R3 控制 8 颗灯。游戏计算拉力并通过 USB 发送颜色。控制板只负责点灯，鼠标、手势和真弓都可以共用同一套灯。</p>
+<h2>01　买齐这几样</h2>
+<ul><li><b>Arduino Uno R3</b> 一块，配能传数据的 USB-B 线。</li>
+<li><b>5V WS2812B 灯板</b> 一条，8 颗 RGB、GRB 顺序，选焊好排针、有 DIN 标记的款式。普通 USB 氛围灯、12V 四针灯带、RGBW 不适用。</li>
+<li>330 Ω 电阻一颗、500 至 1000 µF 耐压 10V 的电解电容一颗、面包板和短跳线。电容选有清楚正负标记的。</li></ul>
+<section><h2>02　先拔掉 USB，再按标记接线</h2>
+<svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Uno 5V 接灯板 5V，D6 串联 330 欧电阻接 DIN，GND 接 GND，电容跨接电源">
+<rect width="800" height="290" rx="16" fill="#e8f0eb"/>
+<g fill="#16474b"><rect x="18" y="24" width="171" height="238" rx="12"/><rect x="602" y="24" width="180" height="238" rx="12"/></g>
+<g fill="white" text-anchor="middle"><text x="103" y="58">UNO R3</text><text x="692" y="58">WS2812B × 8</text>
+<text x="150" y="98">5V</text><text x="150" y="161">D6</text><text x="150" y="228">GND</text>
+<text x="643" y="98">5V</text><text x="643" y="161">DIN</text><text x="643" y="228">GND</text></g>
+<g fill="none" stroke-width="5"><path stroke="#c24030" d="M189 91H602M293 91V119M293 139V143"/><path stroke="#25364c" d="M189 221H602M293 221V171"/><path stroke="#087a66" d="M189 154H258Q293 108 328 154H602"/><path stroke="#25364c" d="M270 143H316M270 171H316"/></g>
+<g fill="#19383c"><text x="309" y="119">+</text><text x="309" y="198">−</text><text x="337" y="201">500–1000 µF</text><text x="352" y="65">电容并联</text><text x="218" y="253" font-size="15">绿色线跨过电容线，不相接</text></g>
+<rect x="465" y="133" width="99" height="42" rx="6" fill="#f9d797"/><text x="484" y="161">330 Ω</text>
+</svg>
+<p>按板子上的字母接，图里是连接关系，实际插孔位置可能不同。先接 GND，再接 5V。把电容放在灯板输入端附近，正极接 5V，负极（有「−」条纹的一侧）接 GND。D6 经过电阻接 DIN，电阻靠近 DIN。DOUT 留空。</p>
+<aside>仅用于这 8 颗灯和附带的限亮程序。先给空板上传程序再接灯，避免旧程序全亮。接线时断电，检查正负极，勿把 5V 和 GND 短接。不要接 12V、VIN 或第二路电源。加长灯带需要另算供电。</aside></section>
+<article><h2>03　第一次给控制板装程序</h2>
+<ol><li>解压整个 ZIP，保留 <code>WindChime_RGB</code> 文件夹名。安装 <a href="https://www.arduino.cc/en/software/">Arduino IDE</a>。先只用数据线接空板，关掉游戏。</li>
+<li>打开 <code>WindChime_RGB.ino</code>。左边打开 Library Manager（库管理器），搜索 <b>Adafruit NeoPixel</b>，安装 Adafruit 的版本。</li>
+<li>在顶部选板处选 <b>Arduino Uno</b>，端口选插板后新增的 COM。若缺 Arduino AVR Boards，按提示安装。点右箭头 Upload，等上传完成。拔线，按上图接灯，再插回 USB。</li>
+<li>打开 Tools → Serial Monitor，选 <b>115200</b> 和 <b>New Line</b>。逐行输入下面的内容，每次按 Enter。停 5 秒没新指令会自动熄灯。</li></ol>
+<section><h2>04　逐个试色</h2>
+<p>发 <code>PING</code> 应收到 <code>WINDCHIME_RGB</code>。以下四条各回 <code>OK</code>，8 颗应同时变色。</p>
+<p><span style="color:rgb(0,255,255);text-shadow:0 0 2px #234">●</span> 青 <code>0,255,255</code>　<span style="color:rgb(255,255,0);text-shadow:0 0 2px #234">●</span> 黄 <code>255,255,0</code>　<span style="color:rgb(255,128,0);text-shadow:0 0 2px #234">●</span> 橙 <code>255,128,0</code>　<span style="color:rgb(255,0,0);text-shadow:0 0 2px #234">●</span> 红 <code>255,0,0</code></p>
+<p>再发 <code>0,0,0</code> 立即熄灯。<b>关掉串口监视器</b>再开支持 RGB 的游戏版本，避免占用端口。进关卡慢慢拉满，看颜色是否从青经过黄、橙到红。</p>
+<aside>收到回信只能确认控制板在线。显示已连接却不亮时，拔线检查 DIN 方向、GND 和供电。完全没回信先查数据线、COM 和波特率。出现 ERR 时检查逗号为英文半角，数字之间不要空格。</aside></section>
+<h2>给开发者</h2>
+<p>115200 8N1，ASCII，LF 或 CRLF。上电和 PING 回 WINDCHIME_RGB。每行三个 0–255 整数，成功回 OK，格式错回 ERR 且不换色。等回复再发下一行，建议每秒最多 25 次，保持颜色时每秒重发一次颜色。若 5 秒没有合法输入，灯熄灭，单独 PING 不恢复旧色。每通道最大输出 48/255。</p>
+<p>参考　<a href="https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices">Adafruit 接线建议</a>　<a href="https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels">灯板供电</a>　<a href="https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE">Arduino 上传指南</a></p></article></html>
+

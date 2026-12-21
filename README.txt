@@ -1,10 +1,10 @@
-﻿风铃弹珠 · 听风  (Wind Chime Slingshot, five-places version, 17 Dec)
+﻿风铃弹珠 · 听风  (Wind Chime Slingshot, five-places version 1.2, 22 Dec)
 ===================================================================
 
 Front page with pictures: README.md
 
 START
-- Double-click Play.bat. Needs Godot 4.7 and a graphics card with Vulkan support.
+- Double-click Play.bat (the first start prepares pictures and sounds for a few minutes). Needs Godot 4.7 and a graphics card with Vulkan support.
 - Mouse, touchscreen or the camera slingshot.
 
 THE FIVE ACTS (beads = number of bells + 2; LEVELS at the top of main.gd)
@@ -23,6 +23,16 @@ REAL SLINGSHOT WITH A CAMERA (optional)
 - Spare way with its own window: Play_with_camera.bat. Use only one of the two at a time.
 - The normal Play.bat with the mouse works as before.
 
+GAME SETTINGS (游戏设置: home page button, or in the pause panel)
+- 操作方式: 鼠标 / 真弹弓 / 手势. 手势 = hand tracker: the webcam watches your hand (camera_sling/hand_camera.py,
+  OpenCV only). 认彩色东西 (default, easiest): a brightly coloured thing in the hand, colour learned with 校准颜色.
+  认皮肤: the bare hand by skin colour. Hold still = grab, move back = pull, hold still 1 s (or flick right) = shoot. The camera starts by itself when 手势 is chosen.
+- 画面视角 第一视角 / 侧面, 运镜跟球 on / off, 鼠标互动 on / off (picture leans with the mouse, bells swing when touched).
+- RGB 灯 on / off: an Arduino Uno with 8 WS2812B on D6 (sketch and wiring: camera_sling/WindChime_RGB). The colour follows the
+  pull: cyan -> yellow -> orange -> red. camera_sling/rgb_light.py (needs pyserial) finds it on the USB port.
+- Green text = found. Saved in user://settings.cfg (options.gd). Helper programs: helper.gd.
+- From source these need Python: pip install opencv-contrib-python pillow numpy pyserial. The exported game brings them along.
+
 LEVEL PICKER
 - Home page button 选择关卡: five cards, start any act. Card pictures: art/levels (made with --thumbs=DIR).
 
@@ -34,8 +44,8 @@ STAFF KEYS
 - Esc  pause panel (continue / restart / choose act / home page); the 退出 button at the top right does the same
 - R    restart the current round
 - F11  switch fullscreen / window
-- V    first-person aiming on / off
-- C    follow camera on / off
+- V    first-person aiming on / off (saved, same as 游戏设置)
+- C    follow camera on / off (saved, same as 游戏设置)
 - M    mute / unmute all sound
 
 CHANGE SETTINGS (main.gd)
@@ -58,8 +68,8 @@ PHOTO BUILDINGS
 
 EXPORT AGAIN (Windows program)
 In Godot: Project > Export > Windows > Export Project, turn "Export With Debug" off, save as ../WindChime_Game/WindChime.exe.
-The folder WindChime_Game/camera_sling holds the packed camera program. It only has to be made again when sling_camera.py changes:
-  pyinstaller --noconsole --onedir --name sling_camera sling_camera.py
+The folder WindChime_Game/camera_sling holds the packed helper programs. They only have to be made again when a camera_sling/*.py file changes:
+  pyinstaller tools/helpers.spec   (then copy dist/camera_sling there)
 
 CREDITS
 - Street and gate pictures: made with ChatGPT for this project. Height maps: Depth Anything V2 Small (Apache 2.0), not part of the game.
