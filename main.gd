@@ -77,7 +77,7 @@ var LEVELS: Array = [
 		"title": "第一幕 · 雾隐山门", "scene": 0,
 		"rule": "1 个风铃 · 顺风",
 		"story": "微风拂过，檐下风铃轻轻摇曳，清脆的铃声打破了沉寂。",
-		"tip": "往后拉弹弓，跟着光点瞄准。越过木柱，敲响山门下的风铃。",
+		"tip": "往后拉弹弓，跟着光点瞄准。越过石柱，敲响山门下的风铃。",
 		"wind_plan": [[60.0, 35.0]],
 		"roof": Rect2(860, -1100, 460, 110),
 		"bells": [{"at": Vector2(1040, 70), "cord": 140.0}],
@@ -255,6 +255,14 @@ var music: AudioStreamPlayer
 var wind_player: AudioStreamPlayer
 var muted := false
 
+## 兔子讲解: the PT mascot reads the tip of each act aloud (audio/voice/tip_N.mp3).
+var voice: AudioStreamPlayer
+var voice_fx: AudioEffectSpectrumAnalyzerInstance
+var talk := 0.0               # how loud the mascot speaks right now, 0..1 (makes it bounce)
+var mascot_t := 9.0           # seconds since the mascot started speaking
+var mascot3d: Node            # the little 3D rabbit (mascot.gd), only when the 3D view is on
+var critters: Node            # crow, cat and rabbit to hit for fun (critters.gd)
+
 var base_wind := 0.0
 var gust_prev := 0.0
 var bounces := 0
@@ -312,6 +320,18 @@ func _ready() -> void:
 			demo_dir = a.get_slice("=", 1)
 		elif a.begins_with("--thumbs="):
 			thumb_dir = a.get_slice("=", 1)
+		elif a.begins_with("--crowbox="):
+			shot_dir = a.get_slice("=", 1)
+			crowbox = true
+		elif a.begins_with("--critters="):
+			shot_dir = a.get_slice("=", 1)
+			critter_shots = true
+		elif a.begins_with("--critmove="):
+			shot_dir = a.get_slice("=", 1)
+			critter_move = true
+		elif a.begins_with("--closeup="):
+			shot_dir = a.get_slice("=", 1)
+			closeup = true
 	var testing := solve_mode >= 0 or shot_dir != "" or demo_dir != "" or thumb_dir != ""
 	if not testing:
 		opt.load_cfg()
@@ -326,6 +346,12 @@ func _ready() -> void:
 		view.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(view)
 		view.setup(self)
+		mascot3d = preload("res://mascot.gd").new()
+		add_child(mascot3d)
+		mascot3d.setup(self)
+		critters = preload("res://critters.gd").new()
+		add_child(critters)
+		critters.setup(self)
 	if solve_mode < 0:
 		var under := CanvasLayer.new()          # dark corners: above the 3D picture, below all text
 		under.layer = 0
@@ -356,6 +382,7 @@ func _ready() -> void:
 	_build_level(0, solve_mode < 0)
 	state = S.TITLE
 	_start_ambience()
+	_setup_voice()
 	if solve_mode < 0 and shot_dir == "" and demo_dir == "" and thumb_dir == "":
 		sling_in.bind(4765, "127.0.0.1")
 		use_control(opt.control, false)
@@ -363,6 +390,14 @@ func _ready() -> void:
 			rgb.start()
 	if solve_mode >= 0:
 		_run_solver.call_deferred()
+	elif closeup:
+		_run_closeup.call_deferred()
+	elif critter_shots:
+		_run_critter_shots.call_deferred()
+	elif crowbox:
+		_run_crowbox.call_deferred()
+	elif critter_move:
+		_run_critter_move.call_deferred()
 	elif shot_dir != "":
 		_run_shots.call_deferred()
 	elif demo_dir != "":
@@ -376,7 +411,7 @@ func _make_sounds() -> void:
 		bells.append(load("res://audio/bell_%d.wav" % i))
 	snd["bells"] = bells
 	for n in ["tok", "coin", "launch", "fail", "win", "stretch", "thud", "clack", "paper", "tile",
-			"drum", "gong", "star", "click", "lose", "gust", "heartbeat", "sparkle", "thunder"]:
+			"drum", "gong", "star", "click", "lose", "gust", "heartbeat", "sparkle", "thunder", "keychain"]:
 		snd[n] = load("res://audio/%s.wav" % n)
 
 func _looped(stream: AudioStream) -> AudioStream:
@@ -423,6 +458,53 @@ func _start_ambience() -> void:
 	wind_player.play()
 	_set_wind_volume()
 
+## The mascot's voice goes through its own sound bus, so the game can hear how loud it is.
+func _setup_voice() -> void:
+	if solve_mode >= 0:
+		return
+	var bus := AudioServer.bus_count
+	AudioServer.add_bus(bus)
+	AudioServer.set_bus_name(bus, "Voice")
+	AudioServer.set_bus_send(bus, "Master")
+	AudioServer.add_bus_effect(bus, AudioEffectSpectrumAnalyzer.new())
+	voice_fx = AudioServer.get_bus_effect_instance(bus, 0)
+	voice = AudioStreamPlayer.new()
+	voice.bus = "Voice"
+	voice.volume_db = 2.0
+	add_child(voice)
+
+## Act i: the mascot says the tip, a moment after the words appear.
+func _say_tip(i: int) -> void:
+	stop_voice()
+	if voice == null or not opt.voice:
+		return
+	var path := "res://audio/voice/tip_%d.mp3" % (i + 1)
+	if not ResourceLoader.exists(path):
+		return
+	var my := token
+	get_tree().create_timer(1.5).timeout.connect(func() -> void:
+		if my == token and state in [S.INTRO, S.PLAY]:
+			voice.stream = load(path)
+			voice.play()
+			mascot_t = 0.0)
+
+func stop_voice() -> void:
+	if voice != null and voice.playing:
+		voice.stop()
+
+func speaking() -> bool:
+	return voice != null and voice.playing
+
+func _update_voice(dt: float) -> void:
+	mascot_t += dt
+	var loud := 0.0
+	if speaking() and voice_fx != null:
+		var m := voice_fx.get_magnitude_for_frequency_range(150.0, 4000.0)
+		loud = clampf((linear_to_db(maxf(m.length(), 0.00001)) + 48.0) / 36.0, 0.0, 1.0)
+	talk = lerpf(talk, loud, 1.0 - exp(-18.0 * dt))
+	if music != null:     # the music steps back while the mascot talks
+		music.volume_db = lerpf(music.volume_db, MUSIC_DB - (7.0 if speaking() else 0.0), 1.0 - exp(-4.0 * dt))
+
 func _set_wind_volume() -> void:
 	if wind_player == null:
 		return
@@ -457,6 +539,14 @@ func _ring(quiet := false) -> void:
 	shake = maxf(shake, 0.3)
 	var bells: Array = snd["bells"]
 	_play(bells[randi() % bells.size()], -16.0 if quiet else -3.0, randf_range(0.98, 1.02))
+	_jingle(quiet)
+
+## The PT UM keychain under the chime clinks on its ring a moment after the bells.
+func _jingle(quiet := false) -> void:
+	var my := token
+	get_tree().create_timer(randf_range(0.04, 0.12)).timeout.connect(func() -> void:
+		if my == token:
+			_play(snd["keychain"], -22.0 if quiet else -11.0, randf_range(0.92, 1.1)))
 
 # ------------------------------------------------------------------ level building
 
@@ -562,6 +652,7 @@ func _add_block(r: Rect2) -> void:
 ## bare = only the scenery and the chime, without obstacles (for the home page).
 func _build_level(i: int, bare := false) -> void:
 	token += 1
+	stop_voice()
 	for c in world.get_children():
 		c.queue_free()
 	movers.clear()
@@ -590,6 +681,8 @@ func _build_level(i: int, bare := false) -> void:
 	Engine.time_scale = 1.0
 	if view != null:
 		view.begin_level(L, L.get("scene", i), bare)
+		if critters != null:
+			critters.begin(i, bare)
 	_set_wind_volume()
 	_add_static(Rect2(-300, GROUND_Y, W + 600, 200), 0.05, "ground")
 	# no walls you cannot see: a bead that flies past the edge or over the roof is simply gone
@@ -644,6 +737,9 @@ func _enter_intro() -> void:
 	state = S.INTRO
 	shown_t = 0.0
 	_play(snd["drum"], -2.0)
+	_say_tip(level)
+	if mascot3d != null:
+		mascot3d.begin(view.round_idx)
 
 func _show_result(win: bool) -> void:
 	state = S.RESULT
@@ -988,6 +1084,7 @@ func _stir_bells(p: Vector2, move: Vector2) -> void:
 		var r := absf(view.cam.unproject_position(at + view.cam.global_transform.basis.y * 0.6).y - q.y)
 		if p.distance_to(q) < clampf(r, 24.0, 140.0) and b.stir(signf(move.x) if absf(move.x) > 0.5 else 1.0):
 			_play(snd["bells"][randi() % 5], -20.0, randf_range(1.0, 1.08))
+			_jingle(true)
 
 func _toggle_sound() -> void:
 	muted = not muted
@@ -1263,6 +1360,13 @@ func _process(delta: float) -> void:
 	var real := minf(0.05, delta / maxf(Engine.time_scale, 0.05))
 	hand.update(real, menu.panel == "set")
 	rgb.update(real)
+	_update_voice(real)
+	if critters != null:
+		critters.update(real)
+	if mascot3d != null:
+		# it moves its mouth while its voice plays; with the voice off it still "reads" for a moment
+		var reads := state == S.INTRO and shown_t > 1.5 and shown_t < 1.5 + str(LEVELS[level]["tip"]).length() * 0.17
+		mascot3d.update(hud.mascot_a, speaking() or (reads and not opt.voice))
 	test_pull_t += real
 	_update_light(real)
 	if view != null and shot_dir == "" and demo_dir == "" and thumb_dir == "":
@@ -1482,6 +1586,7 @@ func _draw_ui(c: CanvasItem) -> void:
 			hud.draw_end(c)
 	if state != S.TITLE:
 		hud.draw_bars(c)
+		hud.draw_mascot(c)
 	menu.draw(c)
 	var left := IDLE_BACK_TO_TITLE - idle_t
 	if state in [S.INTRO, S.PLAY, S.RESULT] and left < 10.0:
@@ -1624,6 +1729,107 @@ func _run_shots() -> void:
 	shown_t = 0.0
 	await get_tree().create_timer(3.0).timeout
 	await _shot("end.png")
+	get_tree().quit()
+
+## godot --path . -- --closeup=DIR : close pictures of the wind chime in every round, to check its details.
+var closeup := false
+var critter_shots := false
+var crowbox := false
+var critter_move := false
+
+## godot --path . -- --critmove=DIR : the crow's wing beats picture by picture (gate act), and the cat bristling,
+## then lying alert, then asleep again (old street act).
+func _run_critter_move() -> void:
+	_build_level(0)
+	state = S.PLAY
+	await get_tree().create_timer(1.5).timeout
+	view.hold_cam = true
+	var c: Dictionary = critters.list[0]
+	var h: Vector3 = c["home"]
+	view.cam.fov = 42.0
+	view.cam.look_at_from_position(h + Vector3(-0.4, 0.5, 2.2), h + Vector3(0.1, 0.45, 0), Vector3.UP)
+	critters._react(c, Vector2(300, -100))
+	for k in 8:
+		await get_tree().create_timer(0.07).timeout
+		await _shot("m_crow_%d.png" % k)
+		print("CROW frame ", k, " ", c["pic"], " t=", snappedf(c["mode_t"], 0.01))
+	_build_level(1)
+	state = S.PLAY
+	await get_tree().create_timer(1.5).timeout
+	c = critters.list[0]
+	h = c["home"]
+	view.cam.fov = 32.0
+	view.cam.look_at_from_position(h + Vector3(-1.0, 0.45, 1.6), h + Vector3(0, 0.22, 0), Vector3.UP)
+	critters._react(c, Vector2(300, -100))
+	for k in 3:
+		await get_tree().create_timer([0.45, 1.8, 3.2][k]).timeout
+		await _shot("m_cat_%d.png" % k)
+		print("CAT ", k, " ", c["mode"], " ", c["pic"])
+	view.hold_cam = false
+	get_tree().quit()
+
+## godot --path . -- --crowbox=DIR : snow act, knock the boxes under the crow over; it must fly off and stay away.
+func _run_crowbox() -> void:
+	_build_level(4)
+	state = S.PLAY
+	await get_tree().create_timer(1.5).timeout
+	view.hold_cam = true
+	var h: Vector3 = critters.list[0]["home"]
+	view.cam.fov = 40.0
+	view.cam.look_at_from_position(h + Vector3(-1.4, 0.3, 2.6), h + Vector3(0, -0.4, 0), Vector3.UP)
+	await get_tree().create_timer(0.3).timeout
+	await _shot("b0_before.png")
+	for b in get_tree().get_nodes_in_group("block"):
+		if (b as Node2D).position.y < 600:
+			(b as RigidBody2D).apply_central_impulse(Vector2(260, -40))
+	await get_tree().create_timer(0.5).timeout
+	await _shot("b1_pushed.png")
+	await get_tree().create_timer(1.5).timeout
+	await _shot("b2_after.png")
+	await get_tree().create_timer(8.0).timeout
+	await _shot("b3_later.png")
+	print("CROW gone=", critters.list[0]["gone"], " visible=", critters.list[0]["node"].visible)
+	get_tree().quit()
+
+## godot --path . -- --critters=DIR : each act, the normal view, then every animal before and just after a hit.
+func _run_critter_shots() -> void:
+	for i in LEVELS.size():
+		_build_level(i)
+		state = S.PLAY
+		await get_tree().create_timer(1.5).timeout
+		await _shot("k%d_view.png" % (i + 1))
+		view.hold_cam = true
+		var n := 0
+		for c in critters.list:
+			var h: Vector3 = c["home"]
+			view.cam.fov = 32.0
+			view.cam.look_at_from_position(h + Vector3(-1.0, 0.45, 1.6), h + Vector3(0, 0.22, 0), Vector3.UP)
+			await get_tree().create_timer(0.4).timeout
+			await _shot("k%d_%d_a.png" % [i + 1, n])
+			critters._react(c, Vector2(300, -100))
+			await get_tree().create_timer(0.4 if c["kind"] != "crow" else 0.6).timeout
+			await _shot("k%d_%d_b.png" % [i + 1, n])
+			n += 1
+		view.hold_cam = false
+	get_tree().quit()
+func _run_closeup() -> void:
+	for i in LEVELS.size():
+		_build_level(i)
+		state = S.PLAY
+		await get_tree().create_timer(1.5).timeout
+		view.hold_cam = true
+		var b: Vector3 = view.bell_spot(chime)
+		for k in 3:
+			var from: Vector3 = b + [Vector3(0.25, 0.25, 2.1), Vector3(-0.9, -0.15, 1.0), Vector3(0.15, -0.5, 1.1)][k]
+			view.cam.fov = 30.0
+			view.cam.look_at_from_position(from, b + Vector3(0, float([-0.15, 0.0, -0.62][k]), 0), Vector3.UP)
+			await get_tree().create_timer(0.6).timeout
+			await _shot("c%d_%d.png" % [i + 1, k])
+		view.hold_cam = false
+		var f0 := Engine.get_frames_drawn()
+		var t0 := Time.get_ticks_msec()
+		await get_tree().create_timer(4.0).timeout
+		print("AVG FPS act %d: %.0f" % [i + 1, (Engine.get_frames_drawn() - f0) * 1000.0 / (Time.get_ticks_msec() - t0)])
 	get_tree().quit()
 
 func _shot(file: String) -> void:

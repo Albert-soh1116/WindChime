@@ -105,6 +105,7 @@ func buttons() -> Array:
 				[350, [["f_on", "开", o.follow], ["f_off", "关", not o.follow]]],
 				[410, [["p_on", "开", o.parallax], ["p_off", "关", not o.parallax]]],
 				[470, [["l_on", "开", o.rgb], ["l_off", "关", not o.rgb]]],
+				[552, [["s_on", "开", o.voice], ["s_off", "关", not o.voice]]],
 			]
 			for row in rows:
 				var cx := x
@@ -122,7 +123,7 @@ func buttons() -> Array:
 				out.append(["hand_cam", Rect2(right + 150, 460, 126, 40), "换摄像头"])
 			elif o.control == "sling" and from_title:
 				out.append(["sling_page", Rect2(right + 14, 412, 262, 40), "打开弹弓设定页"])
-			out.append(["back", Rect2(W / 2 - 90, 600, 180, 48), "返回"])
+			out.append(["back", Rect2(W / 2 - 90, 610, 180, 46), "返回"])
 		"pick":
 			var n: int = game.LEVELS.size()
 			var x0 := (W - (n * CARD_W + (n - 1) * CARD_GAP)) / 2.0
@@ -186,6 +187,12 @@ func pressed(p: Vector2) -> bool:
 				game.view.first_person = o.first_person
 				game.view.follow = o.follow
 			o.save()
+			game._play(game.snd["click"], -8.0)
+		"s_on", "s_off":
+			game.opt.voice = id == "s_on"
+			game.opt.save()
+			if not game.opt.voice:
+				game.stop_voice()
 			game._play(game.snd["click"], -8.0)
 		"l_on", "l_off":
 			game.use_rgb(id == "l_on")
@@ -421,7 +428,7 @@ func _draw_settings(c: CanvasItem) -> void:
 	home._mid(c, home.font_brush, "游戏设置", Rect2(r.position.x, r.position.y + 14, r.size.x, 70), 52, Color(PALE, a))
 	var lx := r.position.x + 40
 	var tx := lx + 156
-	for n in [[190, "操作方式"], [290, "画面视角"], [350, "运镜跟球"], [410, "鼠标互动"], [470, "RGB 灯"]]:
+	for n in [[190, "操作方式"], [290, "画面视角"], [350, "运镜跟球"], [410, "鼠标互动"], [470, "RGB 灯"], [552, "兔子讲解"]]:
 		c.draw_string(game.font_title, Vector2(lx, n[0] + 31 + dy), n[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(GOLD, a))
 	var st := _status()
 	var cols := [Color(PALE, 0.7 * a), Color(Color("8fe08a"), a), Color(Color("ff9a7a"), a)]
@@ -432,6 +439,7 @@ func _draw_settings(c: CanvasItem) -> void:
 	c.draw_string(game.font_ui, Vector2(tx, 538 + dy), st["l"][0], HORIZONTAL_ALIGNMENT_LEFT, 440, 17, cols[st["l"][1]])
 	c.draw_string(game.font_ui, Vector2(tx + 216, 378 + dy), "铜珠飞的时候镜头跟着它", HORIZONTAL_ALIGNMENT_LEFT, 230, 15, Color(PALE, 0.5 * a))
 	c.draw_string(game.font_ui, Vector2(tx + 216, 438 + dy), "画面跟着鼠标，碰到风铃会摇", HORIZONTAL_ALIGNMENT_LEFT, 230, 15, Color(PALE, 0.5 * a))
+	c.draw_string(game.font_ui, Vector2(tx + 216, 580 + dy), "每一关开始，小兔子念出玩法", HORIZONTAL_ALIGNMENT_LEFT, 260, 15, Color(PALE, 0.5 * a))
 	for b in buttons():
 		var id: String = b[0]
 		var br: Rect2 = b[1]

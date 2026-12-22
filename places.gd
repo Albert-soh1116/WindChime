@@ -498,7 +498,7 @@ func _dragon_pillar(p: Vector3) -> void:
 func _snow() -> void:
 	var white := Color(0.74, 0.80, 0.92)
 	var rock := _mix(ROCK, {"top": 0.85, "top_col": white, "tint": Color(0.42, 0.46, 0.54)})
-	ground("snow_02", 0.3, Rect2(-9, -10, 30, 22), 0.75, {"tint": Color(0.72, 0.79, 0.93), "bump": 1.6})
+	ground("snow_02", 0.3, Rect2(-9, -10, 30, 22), 0.75, {"tint": Color(0.84, 0.9, 1.04), "sat": 0.6, "bump": 1.6})
 	var wall := surf("castle_wall_slates", 0.45, {"sat": 0.2, "tint": Color(0.5, 0.54, 0.62), "top": 0.95, "top_col": white})
 	parapet(Vector3(-6.0, 0, -3.5), Vector3(12.4, 0, -3.5), 9, wall)
 	for d in [[-4.6, -5.6, 1.7, 1], [3.0, -6.0, 2.2, 2], [9.2, -5.6, 1.8, 3], [15.0, -6.4, 3.0, 2], [13.8, 6.0, 2.4, 3], [-6.4, 5.4, 2.0, 2]]:

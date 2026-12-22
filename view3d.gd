@@ -12,15 +12,25 @@ const BELL_RING := 0.34
 ## Look of each round: backdrop, sunlight, light from the sky, mist colour, lantern strength.
 const LOOKS := [
 	# 0 mountain gate, misty dawn
-	{"bg": "res://art/bg1.jpg", "sun": Color("ffd09a"), "sun_e": 1.5, "dir": Vector3(-30, -58, 0), "amb": 0.5, "fog": Color("6f7f86"), "haze": Color("8d9a9f"), "lamp": 0.6, "cloud": 1.0, "wave": 0.8, "fog_bank": 0.34, "leaf": Color(1, 1, 1), "leaf_speed": 1.0, "dim": Color(0.62, 0.66, 0.74), "beam": Color("ffd9a0"), "beam_e": 0.16, "wet": 0.85, "neon": Color("ffb45c"), "silk": [Color("ffd9a0"), Color("ffb765"), Color("fff0d2")], "silk_e": 0.7, "vol": 0.022, "vcol": Color("9fb0b8"), "expo": 1.0, "sat": 0.92},
+	{"bg": "res://art/bg1.jpg", "sun": Color("ffd09a"), "sun_e": 1.5, "dir": Vector3(-30, -58, 0), "amb": 0.5, "fog": Color("6f7f86"), "haze": Color("8d9a9f"), "lamp": 0.6, "cloud": 1.0, "wave": 0.8, "fog_bank": 0.2, "leaf": Color(1, 1, 1), "leaf_speed": 1.0, "dim": Color(0.7, 0.72, 0.78), "beam": Color("ffd9a0"), "beam_e": 0.1, "wet": 0.85, "neon": Color("ffb45c"), "silk": [Color("ffd9a0"), Color("ffb765"), Color("fff0d2")], "silk_e": 0.7, "vol": 0.013, "vcol": Color("a8b4b8"), "expo": 1.02, "sat": 1.02},
 	# 1 stone cave under the mountain
-	{"bg": "res://art/bg2.jpg", "sun": Color("8fb0d0"), "sun_e": 0.0, "dir": Vector3(-60, -40, 0), "amb": 0.26, "fog": Color("141a20"), "haze": Color("10161c"), "lamp": 1.0, "cloud": 0.0, "wave": 0.0, "fog_bank": 0.0, "leaf": Color(0, 0, 0, 0), "leaf_speed": 0.2, "dim": Color(0.1, 0.1, 0.12), "beam": Color("a9cbe8"), "beam_e": 0.0, "wet": 0.9, "neon": Color("ff5a2c"), "silk": [Color("ff3a22"), Color("ffa63c"), Color("ff6a26")], "silk_e": 1.0, "vol": 0.034, "vcol": Color("8496a4"), "expo": 1.25, "sat": 0.95},
+	{"bg": "res://art/bg2.jpg", "sun": Color("8fb0d0"), "sun_e": 0.0, "dir": Vector3(-60, -40, 0), "amb": 0.32, "fog": Color("141a20"), "haze": Color("10161c"), "lamp": 1.0, "cloud": 0.0, "wave": 0.0, "fog_bank": 0.0, "leaf": Color(0, 0, 0, 0), "leaf_speed": 0.2, "dim": Color(0.1, 0.1, 0.12), "beam": Color("a9cbe8"), "beam_e": 0.0, "wet": 0.9, "neon": Color("ff5a2c"), "silk": [Color("ff3a22"), Color("ffa63c"), Color("ff6a26")], "silk_e": 1.0, "vol": 0.034, "vcol": Color("8496a4"), "expo": 1.4, "sat": 0.95},
 	# 2 plank path on the cliff, thunderstorm
-	{"bg": "res://art/bg3.jpg", "sun": Color("b4c8e6"), "sun_e": 0.8, "dir": Vector3(-44, -44, 0), "amb": 0.75, "fog": Color("2e383f"), "haze": Color("3a464f"), "lamp": 1.6, "cloud": 2.6, "wave": 1.7, "fog_bank": 0.36, "leaf": Color(0.8, 0.85, 0.8), "leaf_speed": 2.6, "dim": Color(0.95, 1.0, 1.12), "beam": Color("9fc4ff"), "beam_e": 0.10, "wet": 1.0, "neon": Color("2fe0c8"), "silk": [Color("2fd8c4"), Color("5aa8ff"), Color("ffa850")], "silk_e": 0.85, "vol": 0.026, "vcol": Color("7c90a4"), "expo": 1.05, "sat": 0.82},
+	{"bg": "res://art/bg3.jpg", "sun": Color("b4c8e6"), "sun_e": 0.8, "dir": Vector3(-44, -44, 0), "amb": 0.75, "fog": Color("2e383f"), "haze": Color("3a464f"), "lamp": 1.6, "cloud": 2.6, "wave": 1.7, "fog_bank": 0.36, "leaf": Color(0.8, 0.85, 0.8), "leaf_speed": 2.6, "dim": Color(0.95, 1.0, 1.12), "beam": Color("9fc4ff"), "beam_e": 0.10, "wet": 1.0, "neon": Color("2fe0c8"), "silk": [Color("2fd8c4"), Color("5aa8ff"), Color("ffa850")], "silk_e": 0.85, "vol": 0.02, "vcol": Color("7c90a4"), "expo": 1.14, "sat": 0.92},
 	# 3 snow temple, full moon
 	{"bg": "res://art/bg6.jpg", "sun": Color("a9c2ff"), "sun_e": 1.1, "dir": Vector3(-36, -50, 0), "amb": 0.42, "fog": Color("1d2a44"), "haze": Color("1a2842"), "lamp": 1.9, "cloud": 0.6, "wave": 0.6, "fog_bank": 0.24, "leaf": Color(0, 0, 0, 0), "leaf_speed": 0.6, "dim": Color(1.0, 1.04, 1.16), "beam": Color("8fb4ff"), "beam_e": 0.12, "wet": 1.0, "neon": Color("ff3560"), "silk": [Color("ff3a22"), Color("ffb04a"), Color("2fe0b8")], "silk_e": 1.0, "vol": 0.016, "vcol": Color("8aa4d8"), "expo": 1.0, "sat": 0.95},
 	# 4 old street in the evening rain
 	{"bg": "res://art/bg5.jpg", "sun": Color("8fa8b8"), "sun_e": 0.35, "dir": Vector3(-40, -30, 0), "amb": 0.34, "fog": Color("2c3638"), "haze": Color("3f4b4a"), "lamp": 1.7, "cloud": 1.2, "wave": 0.7, "fog_bank": 0.25, "leaf": Color(1.2, 0.7, 0.35), "leaf_speed": 0.8, "dim": Color(1.0, 0.98, 0.96), "beam": Color("ffc98a"), "beam_e": 0.0, "wet": 1.0, "neon": Color("ff8a2c"), "silk": [Color("ff5a2c"), Color("ffb04a"), Color("ffd9a0")], "silk_e": 1.1, "vol": 0.030, "vcol": Color("a08c78"), "expo": 1.0, "sat": 0.95},
+]
+
+## Colour grading of each round, like a film: what the darkest and brightest parts turn into,
+## how strong the S-curve (contrast) is, and how thick the plain fog is. Same order as LOOKS.
+const GRADES := [
+	{"shade": Color(0.035, 0.05, 0.075), "light": Color(1.0, 0.95, 0.84), "curve": 0.05, "fog_d": 0.0035},   # gate: clear golden morning
+	{"shade": Color(0.015, 0.03, 0.04), "light": Color(1.0, 0.97, 0.92), "curve": 0.0, "fog_d": 0.006},    # cave: teal rock, candle gold
+	{"shade": Color(0.02, 0.05, 0.075), "light": Color(0.92, 0.97, 1.0), "curve": 0.05, "fog_d": 0.005},     # cliff: storm silver
+	{"shade": Color(0.03, 0.045, 0.09), "light": Color(1.0, 0.97, 0.92), "curve": 0.04, "fog_d": 0.005},     # snow: blue night, warm lamps
+	{},                                                                                                       # street: kept as it is
 ]
 const BOX_WORDS := "器语无声却见人心风铃真相"
 
@@ -43,6 +53,7 @@ var sun := DirectionalLight3D.new()
 var sky_mat := PanoramaSkyMaterial.new()
 var backdrop_mat := ShaderMaterial.new()
 var haze_mat := ShaderMaterial.new()
+var glow_plain: Array[float] = []    # the glow levels the old street keeps
 var noise_tex: ImageTexture
 var leaf_mat: StandardMaterial3D
 var birds: Array = []       # [{node, wings, phase}]
@@ -65,6 +76,7 @@ var coins: Array = []       # [{body, node, wob}]
 var chime_node: Node3D
 var chime_bells: Array = []
 var tassel: Node3D
+var charm: Node3D            # the PT UM keychain under the chime, swings on its ring
 var bead: Node3D
 var bead_spin := Basis.IDENTITY
 var bands: Array = []
@@ -286,6 +298,23 @@ func setup(g: Node2D) -> void:
 	M["rope"] = rope
 	M["silk"] = _plain(Color("6e1c14"), 0.55)
 	M["jade"] = _plain(Color("3f9a78"), 0.18)
+	var blue := StandardMaterial3D.new()                   # dragon body: blue enamel with fine scales
+	blue.albedo_texture = _scale_tex()
+	blue.roughness = 0.22
+	blue.clearcoat_enabled = true
+	blue.clearcoat = 0.6
+	blue.emission_enabled = true
+	blue.emission = Color("2f63d8")
+	blue.emission_energy_multiplier = 0.12
+	blue.uv1_triplanar = true
+	blue.uv1_scale = Vector3.ONE * 9.0
+	M["enamel_blue"] = blue
+	var flame := _plain(Color("ea5f28"), 0.3)              # dragon mane: orange flame enamel
+	flame.clearcoat_enabled = true
+	flame.emission_enabled = true
+	flame.emission = Color("ff6a2a")
+	flame.emission_energy_multiplier = 0.18
+	M["enamel_flame"] = flame
 	var cg := _plain(Color("c99a4a"), 0.34, 0.9)
 	cg.emission_enabled = true
 	cg.emission = Color("ffb040")
@@ -319,6 +348,8 @@ func setup(g: Node2D) -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.glow_bloom = 0.0
+	for lv in range(7):
+		glow_plain.append(env.get_glow_level(lv))
 	env.glow_hdr_threshold = 0.88
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
@@ -714,6 +745,7 @@ func begin_level(L: Dictionary, idx: int, bare := false) -> void:
 	env.volumetric_fog_albedo = look["vcol"]
 	env.tonemap_exposure = look["expo"]
 	env.adjustment_saturation = look["sat"]
+	_grade(GRADES[idx % GRADES.size()])
 	sun.visible = look["sun_e"] > 0.0
 	leaves.visible = look["leaf"].a > 0.0
 	env.fog_light_color = look["fog"]
@@ -742,6 +774,29 @@ func begin_level(L: Dictionary, idx: int, bare := false) -> void:
 	for r in L["walls"]:
 		_wall(r)
 
+## Film-like colour: a curve for each colour channel, from the tint of the shadows to the tint of the light.
+func _grade(g: Dictionary) -> void:
+	for lv in range(7):                            # wide, soft halos around lamps: more of the bigger glow levels
+		env.set_glow_level(lv, glow_plain[lv] if g.is_empty() else [0.0, 0.6, 0.8, 1.0, 0.9, 0.6, 0.3][lv])
+	env.glow_bloom = 0.0 if g.is_empty() else 0.012
+	if g.is_empty():
+		env.adjustment_color_correction = null
+		env.fog_density = 0.006
+		return
+	var sh: Color = g["shade"]
+	var li: Color = g["light"]
+	var c: float = g["curve"]
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	var mid := sh.lerp(li, 0.5)
+	gr.colors = PackedColorArray([sh, sh.lerp(li, 0.25) - Color(c, c, c, 0), mid, sh.lerp(li, 0.75) + Color(c, c, c, 0), li])
+	var t := GradientTexture1D.new()
+	t.gradient = gr
+	t.width = 256
+	t.use_hdr = false
+	env.adjustment_color_correction = t
+	env.fog_density = g["fog_d"]
+
 ## One model for every wind chime of the game. Called by main.gd right after begin_level.
 func add_chime(ch: Node2D) -> void:
 	_hanger(ch)
@@ -753,7 +808,7 @@ func add_chime(ch: Node2D) -> void:
 	for n in chime_node.get_children():
 		if n is OmniLight3D:
 			ls.append(n)
-	chimes.append({"ch": ch, "node": chime_node, "bells": chime_bells, "tassel": tassel, "halo": chime_halo, "off": chime_halo.position - chime_node.position, "lights": ls, "speed": 0.0})
+	chimes.append({"ch": ch, "node": chime_node, "bells": chime_bells, "tassel": tassel, "charm": charm, "halo": chime_halo, "off": chime_halo.position - chime_node.position, "lights": ls, "speed": 0.0})
 
 ## Middle of the bells as they are drawn right now, for the gold ring.
 func bell_spot(ch: Node2D) -> Vector3:
@@ -783,6 +838,60 @@ func _hanger(ch: Node2D) -> void:
 		_ball(level_root, 0.1, M["bronze"], Vector3(h.x, h.y + 0.39, back))
 		_cyl(level_root, 0.2, 0.3, 0.18, M["stone_lit"], Vector3(h.x, 0.09, back))
 
+## Rain drop: two crossed strips, so it looks the same from the front and from the side.
+func _cross_quad(w: float, l: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ax in [Vector3(w * 0.5, 0, 0), Vector3(0, 0, w * 0.5)]:
+		var up := Vector3(0, l * 0.5, 0)
+		var q := [[-ax - up, Vector2(0, 1)], [ax - up, Vector2(1, 1)], [ax + up, Vector2(1, 0)], [-ax + up, Vector2(0, 0)]]
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3(0, 0, 1) if ax.x > 0.0 else Vector3(1, 0, 0))
+			st.set_uv(q[i][1])
+			st.add_vertex(q[i][0])
+	return st.commit()
+
+## A falling drop seen by a camera: a thin soft line, faint at the top, brightest near the bottom.
+func _streak_tex() -> ImageTexture:
+	var img := Image.create(8, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		var v := float(y) / 63.0
+		var along := smoothstep(0.0, 0.85, v) * (1.0 - smoothstep(0.9, 1.0, v))
+		for x in 8:
+			var d := (x - 3.5) / 3.5
+			img.set_pixel(x, y, Color(1, 1, 1, along * exp(-d * d * 3.0)))
+	return ImageTexture.create_from_image(img)
+
+## The ring a drop makes on wet stone or planks.
+func _ring_tex() -> ImageTexture:
+	var img := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	for y in 48:
+		for x in 48:
+			var d := Vector2(x - 23.5, y - 23.5).length() / 23.5
+			var a := exp(-pow((d - 0.78) / 0.1, 2.0)) * (1.0 - smoothstep(0.95, 1.0, d))
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+func _rain_mat(tex: Texture2D, alpha: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = tex
+	m.albedo_color = Color(0.78, 0.86, 0.96, alpha)
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA    # no giant drops right before the eye
+	m.distance_fade_min_distance = 1.2
+	m.distance_fade_max_distance = 3.5
+	return m
+
+## Each particle gets its own strength between a and b (or fades from a to b over its life).
+func _fade_ramp(a: float, b: float) -> Gradient:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, a))
+	g.set_color(1, Color(1, 1, 1, b))
+	return g
+
 ## Things that move in the distance: cranes, rain, sky lanterns.
 func _weather(idx: int) -> void:
 	if idx == 0:
@@ -803,32 +912,53 @@ func _weather(idx: int) -> void:
 			birds.append({"node": n, "wings": wings, "phase": i * 0.7, "slot": Vector3(-absf(i - 3.0) * 0.95, sin(i * 2.0) * 0.25, (i - 3.0) * 0.8)})
 	elif idx == 2 or idx == 4:            # storm, or a soft evening drizzle
 		var storm := idx == 2
-		var rain := CPUParticles3D.new()
-		var drop := BoxMesh.new()
-		drop.size = Vector3(0.008, 0.42, 0.008)
-		rain.mesh = drop
-		var rm := StandardMaterial3D.new()
-		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		rm.albedo_color = Color(0.75, 0.84, 0.95, 0.26 if storm else 0.15)
-		rm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA    # no giant drops right before the eye
-		rm.distance_fade_min_distance = 1.5
-		rm.distance_fade_max_distance = 4.0
-		rain.material_override = rm
-		rain.amount = 420 if storm else 230
-		rain.lifetime = 0.95
-		rain.preprocess = 1.0
-		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		rain.emission_box_extents = Vector3(13, 0.5, 7)
-		rain.position = Vector3(9.0, 11.0, -1.5)
-		rain.direction = Vector3(-0.32 if storm else 0.06, -1, 0)
-		rain.spread = 2.0
-		rain.initial_velocity_min = 11.0
-		rain.initial_velocity_max = 14.0
-		rain.gravity = Vector3.ZERO
-		rain.particle_flag_align_y = true
-		rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		level_root.add_child(rain)
+		var slant := Vector3(-0.32 if storm else 0.06, -1, 0)
+		# fine dense rain far and near, plus a few long streaks: thin, soft ends, each drop a little brighter or fainter
+		for layer in [[1500 if storm else 650, 0.011, 0.55, 0.6, 1.25, 0.30 if storm else 0.2],
+				[110 if storm else 45, 0.018, 1.0, 0.8, 1.4, 0.2 if storm else 0.13]]:
+			var rain := CPUParticles3D.new()
+			rain.mesh = _cross_quad(layer[1], layer[2])
+			rain.material_override = _rain_mat(_streak_tex(), layer[5])
+			rain.amount = layer[0]
+			rain.lifetime = 0.85
+			rain.preprocess = 1.0
+			rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+			rain.emission_box_extents = Vector3(14, 0.5, 7)
+			rain.position = Vector3(9.0, 11.5, -1.5)
+			rain.direction = slant
+			rain.spread = 3.0
+			rain.initial_velocity_min = 13.0
+			rain.initial_velocity_max = 17.0
+			rain.gravity = Vector3.ZERO
+			rain.particle_flag_align_y = true
+			rain.scale_amount_min = layer[3]
+			rain.scale_amount_max = layer[4]
+			rain.color_initial_ramp = _fade_ramp(0.25, 1.0)
+			rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			level_root.add_child(rain)
+		# little rings where the drops land on the floor
+		var splash := CPUParticles3D.new()
+		var flat := PlaneMesh.new()
+		flat.size = Vector2(0.16, 0.16)
+		splash.mesh = flat
+		splash.material_override = _rain_mat(_ring_tex(), 0.5 if storm else 0.35)
+		splash.amount = 320 if storm else 140
+		splash.lifetime = 0.28
+		splash.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		splash.emission_box_extents = Vector3(9.0, 0.0, 1.5 if storm else 2.6)
+		splash.position = Vector3(4.0, 0.012, 0.0 if storm else 0.4)
+		splash.gravity = Vector3.ZERO
+		splash.initial_velocity_min = 0.0
+		splash.initial_velocity_max = 0.0
+		splash.scale_amount_min = 0.5
+		splash.scale_amount_max = 1.3
+		var grow := Curve.new()
+		grow.add_point(Vector2(0.0, 0.25))
+		grow.add_point(Vector2(1.0, 1.0))
+		splash.scale_amount_curve = grow
+		splash.color_ramp = _fade_ramp(1.0, 0.0)
+		splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		level_root.add_child(splash)
 	elif idx == 3:
 		var up := CPUParticles3D.new()
 		var lantern := CylinderMesh.new()
@@ -906,6 +1036,9 @@ func _wall(r: Rect2) -> void:
 				var l: Label3D = _label(level_root, ["听", "心"][k], 0.5, Color("d8a24e"), at + Vector3(0, 0.45 - k * 0.75, 0), side)
 				l.font = mood.brush
 		return
+	if round_idx == 0:                            # mountain gate: old carved stone, like the path wall and the lions
+		_gate_stone(c, s)
+		return
 	var rnd := RandomNumberGenerator.new()
 	rnd.seed = int(r.position.x)
 	var old: Material = places.surf("weathered_planks", 0.7, {"tint": Color(0.46, 0.36, 0.28), "wet": 0.35, "bump": 1.3})
@@ -948,6 +1081,59 @@ func _wall(r: Rect2) -> void:
 		var lock := _cyl(level_root, 0.11, 0.11, 0.03, M["bronze"], c + Vector3(0, s.y * 0.2, s.z * 0.5 + 0.02))
 		lock.rotation.x = PI / 2
 		_box(level_root, Vector3(0.07, 0.14, 0.05), M["gold"], c + Vector3(0, s.y * 0.13, s.z * 0.5 + 0.04))
+
+## Mountain gate: a tall one becomes a carved stone pillar, a low one a stone offering altar. Moss on top, like the path.
+func _gate_stone(c: Vector3, s: Vector3) -> void:
+	var moss := Color(0.085, 0.10, 0.045)
+	var rough: Material = places.surf("worn_mossy_plasterwall", 0.9, {"sat": 0.55, "tint": Color(0.66, 0.66, 0.62), "top": 0.5, "top_col": moss, "wet": 0.3, "bump": 1.4})
+	var cut: Material = places.surf("worn_mossy_plasterwall", 0.6, {"sat": 0.45, "tint": Color(0.52, 0.52, 0.5), "top": 0.4, "top_col": moss, "wet": 0.25, "bump": 1.2})
+	var deep: Material = places.surf("worn_mossy_plasterwall", 0.6, {"sat": 0.3, "tint": Color(0.3, 0.3, 0.29), "wet": 0.2})
+	var gold := Color("d8a24e")
+	var low := c.y - s.y * 0.5
+	if s.y > s.x * 1.5:
+		# pillar: two square steps, an eight-sided shaft with carved rings, a lotus top, gold words on two sides
+		_box(level_root, Vector3(0.8, 0.2, 0.8), cut, Vector3(c.x, low + 0.1, 0))
+		_box(level_root, Vector3(0.62, 0.2, 0.62), rough, Vector3(c.x, low + 0.3, 0))
+		var top := 0.5
+		var h := s.y - 0.4 - top
+		var shaft := _cyl(level_root, 0.2, 0.23, h, rough, Vector3(c.x, low + 0.4 + h * 0.5, 0))
+		(shaft.mesh as CylinderMesh).radial_segments = 8
+		for y in [low + 0.52, low + 0.4 + h - 0.12, low + 0.4 + h * 0.62]:
+			var ring := _cyl(level_root, 0.25, 0.25, 0.08, cut, Vector3(c.x, y, 0))
+			(ring.mesh as CylinderMesh).radial_segments = 8
+		var y0 := low + 0.4 + h
+		_box(level_root, Vector3(0.54, 0.09, 0.54), cut, Vector3(c.x, y0 + 0.045, 0))
+		var lotus := [Vector2(0.0, 0.0), Vector2(0.22, 0.0), Vector2(0.28, 0.05), Vector2(0.25, 0.12), Vector2(0.16, 0.17),
+				Vector2(0.19, 0.23), Vector2(0.14, 0.31), Vector2(0.07, 0.36), Vector2(0.025, 0.41), Vector2(0.0, 0.43)]
+		_mesh(level_root, _lathe(lotus, 16), rough, Vector3(c.x, y0 + 0.08, 0))
+		# carved panel with the words 听风, on the side the camera sees and on the side the slingshot sees
+		var ph := minf(1.3, h * 0.45)
+		var py := low + 0.4 + h * 0.36
+		for side in [0.0, -PI / 2]:
+			var out := Vector3(0, 0, 1) if side == 0.0 else Vector3(-1, 0, 0)
+			var panel := _box(level_root, Vector3(0.22, ph, 0.02), deep, Vector3(c.x, py, 0) + out * 0.2)
+			panel.rotation.y = side
+			for k in 2:
+				var l: Label3D = _label(level_root, ["听", "风"][k], 0.26, gold, Vector3(c.x, py + ph * (0.22 - k * 0.44), 0) + out * 0.215, side)
+				l.font = mood.brush
+		return
+	# altar: a plinth, a body with a sunken carved panel, a thick mossy top, an incense burner at the back
+	_box(level_root, Vector3(s.x + 0.12, 0.14, s.z + 0.12), cut, Vector3(c.x, low + 0.07, 0))
+	_box(level_root, Vector3(s.x - 0.14, s.y - 0.28, s.z - 0.14), rough, Vector3(c.x, low + 0.14 + (s.y - 0.28) * 0.5, 0))
+	for e in [-1.0, 1.0]:                                  # corner posts
+		for z in [-1.0, 1.0]:
+			_box(level_root, Vector3(0.12, s.y - 0.28, 0.12), cut, Vector3(c.x + e * (s.x * 0.5 - 0.1), low + 0.14 + (s.y - 0.28) * 0.5, z * (s.z * 0.5 - 0.1)))
+	_box(level_root, Vector3(s.x - 0.5, s.y - 0.5, 0.03), deep, Vector3(c.x, c.y - 0.01, s.z * 0.5 - 0.075))
+	var w: Label3D = _label(level_root, "风止心明", 0.22, gold, Vector3(c.x, c.y - 0.01, s.z * 0.5 - 0.05), 0.0)
+	w.font = mood.brush
+	_box(level_root, Vector3(s.x + 0.08, 0.14, s.z + 0.08), cut, Vector3(c.x, c.y + s.y * 0.5 - 0.07, 0))
+	var bowl := [Vector2(0.0, 0.0), Vector2(0.09, 0.0), Vector2(0.15, 0.05), Vector2(0.17, 0.12), Vector2(0.15, 0.16), Vector2(0.13, 0.15), Vector2(0.0, 0.13)]
+	var at := Vector3(c.x + s.x * 0.18, c.y + s.y * 0.5, -s.z * 0.3)
+	_mesh(level_root, _lathe(bowl, 24), M["bronze"], at)
+	for k in 3:                                           # three incense sticks with glowing tips
+		var p := at + Vector3((k - 1) * 0.04, 0.13, (k % 2) * 0.03)
+		_rod(level_root, p, p + Vector3(0.0, 0.26, 0.0), 0.005, M["dark"])
+		_ball(level_root, 0.009, M["dot"], p + Vector3(0.0, 0.26, 0.0))
 
 ## Tiled roof that swings up at the corner. One wavy surface makes all the tile rows.
 func _roof(r: Rect2, lamp: float) -> void:
@@ -1360,14 +1546,75 @@ func _bell(scale_: float) -> Node3D:
 	n.add_child(body)
 	# loop on top, and the clapper that really hangs inside
 	_torus(n, 0.012, 0.024, M["chime_gold"], Vector3(0, 0.014, 0)).rotation.x = PI / 2
+	var loop2 := _torus(n, 0.011, 0.021, M["chime_gold"], Vector3(0, 0.012, 0))
+	loop2.rotation = Vector3(PI / 2, PI / 2, 0)
+	_cyl(n, 0.03, 0.036, 0.012, M["chime_gold"], Vector3(0, -0.002, 0))
+	var rib := _torus(n, 0.106, 0.113, M["chime_gold"], Vector3(0, -0.196, 0))
+	(rib.mesh as TorusMesh).rings = 64
+	for g in [loop2, rib]:
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tongue := Node3D.new()
 	tongue.position = Vector3(0, -0.03, 0)
 	n.add_child(tongue)
 	_cyl(tongue, 0.005, 0.005, 0.18, M["iron"], Vector3(0, -0.09, 0))
-	_ball(tongue, 0.023, M["chime_gold"], Vector3(0, -0.195, 0)).scale = Vector3(1, 1.2, 1)
+	_ball(tongue, 0.023, M["enamel_blue"], Vector3(0, -0.195, 0)).scale = Vector3(1, 1.2, 1)
 	n.set_meta("tongue", tongue)
 	n.scale = Vector3.ONE * scale_
 	return n
+
+## Dragon scales for the blue enamel: rows of overlapping half circles, light in the middle, darker to the edge.
+func _scale_tex() -> ImageTexture:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	var light := Color("8fb2f0")
+	var deep := Color("1f4fc4")
+	for y in 64:
+		for x in 64:
+			var col := deep
+			for r: int in [y / 8 + 1, y / 8, y / 8 - 1]:
+				var cx: float = (floorf((x + (r % 2) * 8) / 16.0) + 0.5) * 16.0 - (r % 2) * 8
+				var d: float = Vector2(x - cx, y - r * 8.0).length() / 8.0
+				if d <= 1.0:
+					col = light.lerp(deep, smoothstep(0.1, 0.95, d))
+					if d > 0.86:
+						col = Color("c9dafc")              # thin light edge of each scale
+					break
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+## The keychain: glossy printed acrylic on the faces, clear blue-white on the cut edge.
+func _dress_keychain(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var nm: String = m.resource_name if m != null else ""
+			if nm == "M_acrylic_face" and m is StandardMaterial3D:
+				var f := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+				f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				f.alpha_scissor_threshold = 0.5
+				f.albedo_color = Color(0.62, 0.62, 0.62)       # the chime's own lamps are very close: keep the print from burning out
+				f.roughness = 0.3
+				f.metallic_specular = 0.35
+				f.clearcoat_enabled = true
+				f.clearcoat = 0.6
+				f.clearcoat_roughness = 0.08
+				f.cull_mode = BaseMaterial3D.CULL_BACK
+				mi.set_surface_override_material(i, f)
+			elif nm == "M_acrylic_edge":
+				var e := StandardMaterial3D.new()
+				e.albedo_color = Color(0.7, 0.8, 0.9, 0.5)
+				e.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				e.roughness = 0.04
+				e.metallic_specular = 0.9
+				e.rim_enabled = true
+				e.rim = 0.6
+				e.emission_enabled = true
+				e.emission = Color(0.7, 0.85, 1.0)
+				e.emission_energy_multiplier = 0.04
+				mi.set_surface_override_material(i, e)
+	for k in n.get_children():
+		_dress_keychain(k)
 
 ## Silk threads in one mesh: they fall from a knot and spread a little.
 func _threads(parent: Node3D, count: int, long: float, wide: float) -> void:
@@ -1390,7 +1637,7 @@ func _threads(parent: Node3D, count: int, long: float, wide: float) -> void:
 			var row := [c - side, c + side]
 			if k > 0:
 				for v in [last[0], last[1], row[0], row[0], last[1], row[1]]:
-					st.set_color(Color(0.50 * tone, 0.075 * tone, 0.05 * tone))
+					st.set_color(Color(0.86, 0.3, 0.12).lerp(Color(1.0, 0.62, 0.42), (v.y / -l) * 0.8) * tone)
 					st.set_normal((d + Vector3(0, 0.2, 0)).normalized())
 					st.add_vertex(v)
 			last = row
@@ -1413,9 +1660,9 @@ func _chime(cord: float, hook: Vector2) -> void:
 	ring.rotation.x = PI / 2
 	_rod(chime_node, Vector3(0, -0.14, 0), Vector3(0, -c + 0.1, 0), 0.016, M["rope"])
 	for a in 4:                                              # the knot
-		var lp := _torus(chime_node, 0.026, 0.05, M["silk"], Vector3(0, -c * 0.5, 0) + Vector3(0.05, 0, 0).rotated(Vector3.BACK, a * PI / 2 + PI / 4))
+		var lp := _torus(chime_node, 0.026, 0.05, M["enamel_flame"], Vector3(0, -c * 0.5, 0) + Vector3(0.05, 0, 0).rotated(Vector3.BACK, a * PI / 2 + PI / 4))
 		lp.rotation.x = PI / 2
-	_ball(chime_node, 0.034, M["silk"], Vector3(0, -c * 0.5, 0))
+	_ball(chime_node, 0.034, M["enamel_blue"], Vector3(0, -c * 0.5, 0))
 	var small := chime_node.get_child_count()
 	# canopy: a cast bronze roof with lotus petals and a wavy rim
 	var top := _cast([Vector3(0.001, 0.1, 0.0), Vector3(0.022, 0.096, 0.02), Vector3(0.038, 0.08, 0.04), Vector3(0.044, 0.062, 0.06), Vector3(0.036, 0.044, 0.08),
@@ -1424,6 +1671,29 @@ func _chime(cord: float, hook: Vector2) -> void:
 		Vector3(0.484, -0.204, 1.02), Vector3(0.42, -0.182, 1.4), Vector3(0.3, -0.112, 1.6), Vector3(0.0, -0.03, 2.0)], M["cast_top"], 96, 12, 0.026)
 	top.position = Vector3(0, -c, 0)
 	chime_node.add_child(top)
+	_mesh(chime_node, _lathe([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.062, 0.025), Vector2(0.05, 0.06), Vector2(0.026, 0.085), Vector2(0.0, 0.1)], 24), M["cast_top"], Vector3(0, -c + 0.085, 0))
+	var curl := Vector3(0, -c + 0.27, 0)
+	var last := Vector3(0, -c + 0.17, 0)
+	for k in 22:
+		var t := k / 21.0
+		var a := -PI / 2 + t * TAU * 1.15
+		var rr := lerpf(0.075, 0.022, t)
+		var p := curl + Vector3(cos(a) * rr, sin(a) * rr, 0)
+		_rod(chime_node, last, p, lerpf(0.016, 0.006, t), M["enamel_blue"])
+		_ball(chime_node, lerpf(0.016, 0.006, t), M["enamel_blue"], p)
+		last = p
+	for k in 3:                                            # flame tip
+		var tip := _cyl(chime_node, 0.0, 0.014 - k * 0.003, 0.06 - k * 0.012, M["enamel_flame"], last + Vector3(0.012 * (k - 1), 0.03, 0))
+		tip.rotation.z = (k - 1) * 0.5
+	for k in 12:
+		var a := (k + 0.5) * TAU / 12.0
+		var at := Vector3(cos(a) * 0.486, -c - 0.212, sin(a) * 0.486)
+		_torus(chime_node, 0.004, 0.009, M["chime_gold"], at).rotation.x = PI / 2
+		_rod(chime_node, at + Vector3(0, -0.006, 0), at + Vector3(0, -0.045, 0), 0.0025, M["chime_gold"])
+		var drop := _ball(chime_node, 0.013, M["enamel_blue"] if k % 2 == 0 else M["enamel_flame"], at + Vector3(0, -0.058, 0))
+		drop.scale = Vector3(1, 1.45, 1)
+	for n in chime_node.get_children().slice(chime_node.get_child_count() - 48):      # too small to need shadows
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# one big bell in the middle, six around it, each on a little chain
 	for i in 7:
 		var off := Vector3.ZERO if i == 0 else Vector3(BELL_RING, 0, 0).rotated(Vector3.UP, (i - 1) * TAU / 6 + 0.3)
@@ -1445,26 +1715,21 @@ func _chime(cord: float, hook: Vector2) -> void:
 	var py := -c - 0.85
 	_rod(chime_node, Vector3(0, -c - 0.6, 0), Vector3(0, py + 0.02, 0), 0.009, M["rope"])
 	_torus(chime_node, 0.012, 0.024, M["chime_gold"], Vector3(0, py + 0.012, 0)).rotation.x = PI / 2
-	var plate := _cast([Vector3(0.001, 0.0, 1.1), Vector3(0.125, 0.0, 1.1), Vector3(0.13, -0.008, 1.2), Vector3(0.12, -0.14, 1.4), Vector3(0.13, -0.272, 1.6), Vector3(0.125, -0.28, 1.7), Vector3(0.001, -0.28, 1.8)], M["cast_plate"], 4)
-	plate.position = Vector3(0, py, 0)
-	plate.rotation.y = PI / 4
-	var flat := Node3D.new()                                 # a four-sided shape pressed thin makes the plaque
-	flat.scale = Vector3(1.05, 1, 0.2)
-	flat.position = Vector3.ZERO
-	chime_node.add_child(flat)
-	flat.add_child(plate)
-	for z in [-1.0, 1.0]:
-		for e in [0.0, 1.0]:
-			_box(chime_node, Vector3(0.15, 0.008, 0.006), M["chime_gold"], Vector3(0, py - 0.03 - e * 0.22, z * 0.019))
-			_box(chime_node, Vector3(0.008, 0.22, 0.006), M["chime_gold"], Vector3((e - 0.5) * 0.15, py - 0.14, z * 0.019))
-	_label(chime_node, "铃", 0.14, Color("ffdf9a"), Vector3(0, py - 0.14, 0.024))
-	_label(chime_node, "铃", 0.14, Color("ffdf9a"), Vector3(0, py - 0.14, -0.024), PI)
+	# PT UM keychain: the logo cut from acrylic (made in Blender: tools/keychain_blender.py), on a gold jump ring
+	charm = Node3D.new()
+	charm.position = Vector3(0, py - 0.012, 0)
+	chime_node.add_child(charm)
+	_torus(charm, 0.017, 0.023, M["chime_gold"], Vector3.ZERO).rotation.z = PI / 2
+	var key: Node3D = load("res://models/keychain/pt_keychain.glb").instantiate()
+	key.position = Vector3(0, -0.017, 0)
+	charm.add_child(key)
+	_dress_keychain(key)
 	tassel = Node3D.new()
-	tassel.position = Vector3(0, py - 0.28, 0)
-	chime_node.add_child(tassel)
+	tassel.position = Vector3(-0.016, -0.017 - 0.168, 0)          # under the lowest middle point of the charm
+	charm.add_child(tassel)
 	_rod(tassel, Vector3.ZERO, Vector3(0, -0.04, 0), 0.008, M["rope"])
-	_ball(tassel, 0.027, M["jade"], Vector3(0, -0.05, 0))
-	_cyl(tassel, 0.017, 0.026, 0.045, M["silk"], Vector3(0, -0.095, 0))
+	_ball(tassel, 0.027, M["enamel_blue"], Vector3(0, -0.05, 0))
+	_cyl(tassel, 0.017, 0.026, 0.045, M["enamel_flame"], Vector3(0, -0.095, 0))
 	_torus(tassel, 0.02, 0.029, M["chime_gold"], Vector3(0, -0.105, 0))
 	var silk := Node3D.new()
 	silk.position.y = -0.1
@@ -1554,6 +1819,10 @@ func _swing_bells(c: Dictionary, delta: float) -> void:
 		b["n"].rotation = Vector3(b["bx"], 0, b["a"] - roof)
 		b["tongue"].rotation = Vector3(clampf(-b["bv"] * 0.07, -0.3, 0.3), 0, clampf(-b["v"] * 0.09, -0.32, 0.32))
 	c["tassel"].rotation.z = clampf(-roof * 0.8 - speed * 0.22, -1.0, 1.0) + sin(clock * 1.9) * 0.05
+	if c.get("charm") != null:          # the keychain lags behind a little and turns slowly on its ring
+		var ch3: Node3D = c["charm"]
+		ch3.rotation.z = clampf(-roof * 0.35 - speed * 0.1, -0.6, 0.6) + sin(clock * 1.6 + 0.8) * 0.04
+		ch3.rotation.y = sin(clock * 0.7) * 0.35 + clampf(speed * 0.05, -0.4, 0.4)
 
 func _process(delta: float) -> void:
 	if level_root == null:
@@ -1699,7 +1968,11 @@ func _draw_trail() -> void:
 
 # ------------------------------------------------------------------ camera
 
+var hold_cam := false     # tests (--closeup) place the camera themselves
+
 func _update_camera(dt: float) -> void:
+	if hold_cam:
+		return
 	var S_ = game.S
 	var bell := p3(game.chime.bell_center())
 	var pos := Vector3(3.7, 4.1, 11.5)          # side view for aiming

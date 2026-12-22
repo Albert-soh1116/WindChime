@@ -14,6 +14,7 @@ var bars := 0.0          # cinema bars, 0 to 1
 var needle := 0.0        # wind gauge, glides to the new wind
 var flash := 0.0         # the gauge lights up when the wind turns
 var last_wind := 0.0
+var mascot_a := 0.0     # the PT mascot slides in for the tip, 0 to 1
 
 func _init(g: Node2D) -> void:
 	game = g
@@ -27,6 +28,8 @@ func update(dt: float) -> void:
 	if signf(game.wind) != signf(last_wind):
 		flash = 1.0
 	last_wind = game.wind
+	var want: bool = (game.state == game.S.INTRO and game.shown_t > 0.9) or (game.state == game.S.PLAY and game.speaking())
+	mascot_a = move_toward(mascot_a, 1.0 if want else 0.0, dt / (0.45 if want else 0.35))
 
 func _text(c: CanvasItem, f: Font, s: String, p: Vector2, size: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:
 	c.draw_string_outline(f, p, s, align, w, size, 6, Color(INK, col.a * 0.55))
@@ -167,10 +170,32 @@ func draw_intro(c: CanvasItem) -> void:
 		game.home._column(c, game.font_title, cols[i], 340 + (cols.size() - 1 - i) * 44, 130, 25, 33, Color(PALE, 0.92), t - 0.8 - i * 0.22, 0.03)
 	var ta := _ease((t - 1.5) / 0.7)
 	var tip: String = L["tip"]
-	var lines: Array = game._wrap(tip, 900.0, 24)
+	var lines: Array = game._wrap(tip, 760.0, 24)
 	for i in lines.size():
 		_mid(c, game.font_ui, lines[i], H - 138 + i * 32 - (lines.size() - 1) * 16, 24, Color(PALE, ta))
 	_mid(c, game.font_title, "拉一下弹弓，开始" if game.sling_words() else "点击开始", H - 76, 25, Color("f3cf8a", ta * (0.8 + 0.2 * sin(t * 3.0))))
+
+## The PT mascot, bottom right: the little 3D picture from mascot.gd, with a soft shadow under it.
+func draw_mascot(c: CanvasItem) -> void:
+	if mascot_a < 0.01 or game.mascot3d == null:
+		return
+	var k := _ease(mascot_a)
+	var tex: Texture2D = game.mascot3d.texture()
+	var h := 252.0
+	var w := h * tex.get_width() / tex.get_height()
+	var foot := Vector2(game.W - 150, game.H - 50)
+	c.draw_set_transform(foot + Vector2(0, -4), 0.0, Vector2(1.0, 0.2))
+	for i in 4:
+		c.draw_circle(Vector2.ZERO, 62.0 - i * 13.0, Color(0, 0, 0, 0.12 * k))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# the model stands at about 13% from the bottom of its picture
+	c.draw_texture_rect(tex, Rect2(foot.x - w / 2, foot.y - h * 0.865, w, h), false, Color(1, 1, 1, k))
+	var talk: float = game.talk
+	if talk > 0.05:
+		var t := Time.get_ticks_msec() / 1000.0
+		for i in 3:
+			var r := 12.0 + i * 9.0 + fmod(t * 26.0, 9.0)
+			c.draw_arc(foot + Vector2(-w * 0.3, -h * 0.5), r, PI * 0.78, PI * 1.22, 10, Color(GOLD, talk * k * (0.9 - i * 0.25)), 2.0, true)
 
 func _stars(c: CanvasItem, m: Vector2, n: int, t: float, r := 26.0) -> void:
 	for i in 3:

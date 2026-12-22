@@ -52,4 +52,8 @@
 - 3D 模型和材质：[Poly Haven](https://polyhaven.com)（CC0）
 - 老街、山门、背景和石像：AI 生成的图片
 - 声音和音乐：`tools/gen_audio.py` 生成
+- 乌鸦叫、拍翅膀、猫哈气：[BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0），#3463、#0840、#1881，用 `tools/critters_sounds.py` 剪成游戏音效
+- 乌鸦和橘猫：AI 生成的写实图片
+- 兔子吉祥物和 PT UM 钥匙扣：用 Blender 为这个项目制作（`tools/mascot_blender.py`、`tools/keychain_blender.py`）
+- 兔子讲解声音：微软 Edge 朗读（晓伊 Xiaoyi）生成
 - 游戏引擎：[Godot Engine](https://godotengine.org)（MIT）
