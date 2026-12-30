@@ -117,10 +117,13 @@ func buttons() -> Array:
 			if o.rgb:
 				out.append(["l_test", Rect2(x + 222, 470, 96, 44), "试灯"])
 			if o.control == "hand":
-				out.append(["k_color", Rect2(right, 412, 142, 40), "认彩色东西", o.hand_kind == "color"])
-				out.append(["k_skin", Rect2(right + 150, 412, 126, 40), "认皮肤", o.hand_kind == "skin"])
-				out.append(["hand_calib", Rect2(right, 460, 142, 40), "校准颜色"])
-				out.append(["hand_cam", Rect2(right + 150, 460, 126, 40), "换摄像头"])
+				out.append(["hand_cam", Rect2(right, 406, 124, 38), "换摄像头"])
+				out.append(["h_left", Rect2(right + 134, 406, 66, 38), "左手", o.hand_side == "left"])
+				out.append(["h_right", Rect2(right + 208, 406, 66, 38), "右手", o.hand_side == "right"])
+				var k := 0
+				for s in [["low", "低"], ["mid", "中"], ["high", "高"]]:
+					out.append(["g_" + s[0], Rect2(right + 86 + k * 64, 456, 58, 38), s[1], o.hand_sens == s[0]])
+					k += 1
 			elif o.control == "sling" and from_title:
 				out.append(["sling_page", Rect2(right + 14, 412, 262, 40), "打开弹弓设定页"])
 			out.append(["back", Rect2(W / 2 - 90, 610, 180, 46), "返回"])
@@ -200,14 +203,13 @@ func pressed(p: Vector2) -> bool:
 		"l_test":
 			light_test = 2.4
 			game._play(game.snd["stretch"], -10.0)
-		"k_color", "k_skin":
-			game.opt.hand_kind = "color" if id == "k_color" else "skin"
+		"h_left", "h_right":
+			game.opt.hand_side = id.substr(2)
 			game.opt.save()
-			game.hand.extra = ["--mode=" + game.opt.hand_kind]
-			game.hand.send("mode " + game.opt.hand_kind)
 			game._play(game.snd["click"], -8.0)
-		"hand_calib":
-			game.hand.send("calib")
+		"g_low", "g_mid", "g_high":
+			game.opt.hand_sens = id.substr(2)
+			game.opt.save()
 			game._play(game.snd["click"], -8.0)
 		"hand_cam":
 			game.hand.send("next")
@@ -378,27 +380,16 @@ func _status() -> Dictionary:
 				out["c"] = ["正在打开摄像头和手势程序……（第一次要几秒）", 0]
 			elif not h.info.get("ok", false):
 				out["c"] = ["摄像头没有画面：按「换摄像头」", 2]
-			elif float(h.info.get("calib", -1)) >= 0.0:
-				var what := "那个彩色东西" if o.hand_kind == "color" else "张开的手掌"
-				out["c"] = ["把%s放进画面中间的黄框，盖满它……%d" % [what, int(h.info["calib"]) + 1], 0]
-			elif h.info.get("calib_note", "") == "fail" and not h.info.get("hand", false):
-				out["c"] = ["校准没成功：黄框里要放满%s，再按一次「校准颜色」" % ("颜色鲜艳的东西" if o.hand_kind == "color" else "手掌"), 2]
-			elif h.info.get("mode", o.hand_kind) == "color" and not h.info.get("calibrated", false):
-				out["c"] = ["拿一个颜色鲜艳的东西（绿瓶盖、红球、荧光胶带），按右边「校准颜色」", 0]
 			elif h.info.get("holding", false):
-				out["c"] = ["✓ 拉住了：停住不动 1 秒就发射（或往右一甩）", 1]
-			elif h.info.get("ready", false):
-				out["c"] = ["✓ 抓住了：往左后方拉", 1]
+				out["c"] = ["✓ 抓住了：往左后方拉，张开手指就发射", 1]
 			elif h.info.get("hand", false):
-				out["c"] = ["✓ 看到了：先停住不动一下 = 抓住", 1]
+				out["c"] = ["✓ 看到你的%s：捏住拇指和食指（或握拳）就能拉弓" % o.hand_word(), 1]
+			elif h.info.get("other", false):
+				out["c"] = ["只看到另一只手：请举起%s，或在右边换手" % o.hand_word(), 2]
 			elif h.info.get("dark", false):
-				out["c"] = ["画面太暗，认不到：开灯，或面向光", 2]
-			elif o.hand_kind == "color":
-				out["c"] = ["看不到那个颜色：拿到镜头前，或再校准一次", 0]
-			elif not h.info.get("calibrated", false) and not h.info.get("face", false):
-				out["c"] = ["看不到你的脸：先按右边「校准颜色」，认手会准很多", 0]
+				out["c"] = ["画面太暗，认不到手：开灯，或面向光", 2]
 			else:
-				out["c"] = ["把手举到镜头前挥一挥（手动一下才认得到）", 0]
+				out["c"] = ["摄像头开着：把%s举到镜头前" % o.hand_word(), 0]
 	if not o.rgb:
 		out["l"] = ["关着。插上 Arduino 灯条后，按「开」。", 0]
 	else:
@@ -434,7 +425,7 @@ func _draw_settings(c: CanvasItem) -> void:
 	var cols := [Color(PALE, 0.7 * a), Color(Color("8fe08a"), a), Color(Color("ff9a7a"), a)]
 	c.draw_string(game.font_ui, Vector2(tx, 256 + dy), st["c"][0], HORIZONTAL_ALIGNMENT_LEFT, 440, 17, cols[st["c"][1]])
 	if game.opt.control == "hand":
-		var how := "停住 = 抓住 · 往左后方拉 · 再停住 1 秒（或往右一甩）= 发射" if game.opt.hand_kind == "color" else "握拳或停住 = 抓住 · 往左后方拉 · 张开手或停住 1 秒 = 发射"
+		var how := "捏住或握拳 = 抓住皮兜 · 往左后方拉 · 张开手指 = 发射"
 		c.draw_string(game.font_ui, Vector2(tx, 278 + dy), how, HORIZONTAL_ALIGNMENT_LEFT, 440, 15, Color(PALE, 0.5 * a))
 	c.draw_string(game.font_ui, Vector2(tx, 538 + dy), st["l"][0], HORIZONTAL_ALIGNMENT_LEFT, 440, 17, cols[st["l"][1]])
 	c.draw_string(game.font_ui, Vector2(tx + 216, 378 + dy), "铜珠飞的时候镜头跟着它", HORIZONTAL_ALIGNMENT_LEFT, 230, 15, Color(PALE, 0.5 * a))
@@ -451,6 +442,10 @@ func _draw_settings(c: CanvasItem) -> void:
 		else:
 			home._plaque(c, br, 7, Color(INK.lerp(PAPER, k * 0.8), a * lerpf(0.55, 0.92, k)), Color(GOLD, a * 0.5), 1.2)
 			home._mid(c, game.font_title, b[2], br, 26 if id == "back" else 23, Color(PALE.lerp(INK, k * 0.8), a))
+	if game.opt.control == "hand":
+		c.draw_string(game.font_title, Vector2(r.end.x - 300, 483 + dy), "灵敏度", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(GOLD, a))
+		var far: String = {"low": "手要移动比较远才到 70%", "mid": "手移动大约一个手掌到 70%", "high": "轻轻拉一下就到 70%"}[game.opt.hand_sens]
+		c.draw_string(game.font_ui, Vector2(r.end.x - 300, 517 + dy), far, HORIZONTAL_ALIGNMENT_CENTER, 276, 15, Color(PALE, 0.6 * a))
 	# right side: the live camera picture of the hand
 	var pic := Rect2(r.end.x - 300, 190 + dy, 276, 207)
 	c.draw_rect(pic.grow(2), Color(GOLD, 0.45 * a), false, 1.0)

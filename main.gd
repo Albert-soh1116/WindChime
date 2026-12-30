@@ -50,6 +50,9 @@ const MAX_PULL := 150.0
 ## A pull shorter than this does not shoot: the bead goes back onto the slingshot and is not used up.
 ## (No shot under 60 can reach a chime.)
 const FIRE_PULL := 52.0
+## The real slingshot and the hand (both watched by the camera) must be pulled further, so small moves never shoot.
+## 105 = 70 %. Every chime can be reached with 70 % and more. sling_camera.py has the same number (FIRE_MIN).
+const CAM_FIRE_PULL := 105.0
 const POWER := 9.5
 const GRAVITY := 980.0
 
@@ -971,6 +974,14 @@ func _clean_pull(v: Vector2) -> Vector2:
 	v.y = minf(v.y, v.x * 0.6)
 	return v.limit_length(MAX_PULL)
 
+## How far a pull must go to shoot: mouse or camera.
+func fire_min() -> float:
+	return CAM_FIRE_PULL if sling_aiming or menu.panel == "set" and opt.control != "mouse" else FIRE_PULL
+
+## Pulled far enough: letting go now shoots.
+func strong() -> bool:
+	return aiming and pull.length() >= fire_min()
+
 func _start_aim() -> void:
 	aiming = true
 	armed = false
@@ -999,6 +1010,10 @@ func _notification(what: int) -> void:
 			rgb.send("rgb 0 0 0")
 		rgb.stop()
 
+## A round is on: the small camera picture is shown (hud.gd).
+func playing() -> bool:
+	return state == S.PLAY and not setup.open
+
 ## 游戏设置 → 操作方式. The real slingshot and the hand tracker both need the camera, so only one runs.
 ## The mouse always works as well.
 func use_control(c: String, save := true) -> void:
@@ -1007,9 +1022,7 @@ func use_control(c: String, save := true) -> void:
 		opt.save()
 	if c == "hand":
 		setup.stop()
-		hand.extra = ["--mode=" + opt.hand_kind]
 		hand.start()
-		hand.send("mode " + opt.hand_kind)
 	else:
 		hand.stop()
 		if c == "sling" and setup.has_config():
@@ -1175,6 +1188,8 @@ func _read_camera_sling(delta: float) -> void:
 		if part.size() != 3:
 			continue
 		sling_seen = 0.0
+		if part[0] == "fire" and Vector2(part[1].to_float(), part[2].to_float()).length() < CAM_FIRE_PULL / MAX_PULL:
+			part[0] = "idle"        # let go too early: the bead stays on the slingshot
 		if setup.open:              # trying the slingshot on the setup page, not playing
 			continue
 		if menu.panel == "set":     # trying the slingshot or the hand on the settings page
@@ -1209,7 +1224,7 @@ func _read_camera_sling(delta: float) -> void:
 					aiming = false
 					sling_aiming = false
 					pull = _clean_pull(v)
-					if pull.length() >= FIRE_PULL:
+					if pull.length() >= CAM_FIRE_PULL - 0.5:      # the same 70 % as on the power bar (a pull to the wrong side does not count)
 						_fire()
 					pull = Vector2.ZERO
 				elif state != S.PLAY and shown_t > 1.2:
@@ -1358,7 +1373,8 @@ func _process(delta: float) -> void:
 		_read_camera_sling(delta / maxf(Engine.time_scale, 0.05))
 	setup.update(delta / maxf(Engine.time_scale, 0.05))
 	var real := minf(0.05, delta / maxf(Engine.time_scale, 0.05))
-	hand.update(real, menu.panel == "set")
+	hand.also = "sens %s %s" % [opt.hand_sens, opt.hand_side]
+	hand.update(real, menu.panel == "set" or playing())
 	rgb.update(real)
 	_update_voice(real)
 	if critters != null:
@@ -1519,7 +1535,7 @@ func _power_bar(c: CanvasItem, mid: Vector2, s: float, wide := 300.0, word := tr
 		if x > s:
 			break
 		c.draw_rect(Rect2(r.position.x + r.size.x * x, r.position.y, r.size.x / n + 0.5, r.size.y), power_colour(x))
-	c.draw_rect(Rect2(r.position.x + r.size.x * FIRE_PULL / MAX_PULL - 1, r.position.y - 4, 2, r.size.y + 8), Color(1, 1, 1, 0.6))
+	c.draw_rect(Rect2(r.position.x + r.size.x * fire_min() / MAX_PULL - 1, r.position.y - 4, 2, r.size.y + 8), Color(1, 1, 1, 0.6))
 	if word:
 		c.draw_string(font_ui, Vector2(r.position.x - 64, r.position.y + 12), "力度", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(C_WARM, 0.9))
 	c.draw_string(font_ui, Vector2(r.end.x + 12, r.position.y + 12), "%d%%" % roundi(clampf(s, 0.0, 1.0) * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, power_colour(s).lightened(0.2))
@@ -1533,7 +1549,7 @@ func _draw_ui(c: CanvasItem) -> void:
 			var at: Vector3 = view.bell_spot(b)
 			if not b.lit or view.cam.is_position_behind(at):
 				continue
-			if aiming and b == aim_hit:
+			if strong() and b == aim_hit:
 				c.draw_circle(view.cam.unproject_position(at), absf(view.cam.unproject_position(at + view.cam.global_transform.basis.y * 0.78).y - view.cam.unproject_position(at).y), Color(1.0, 0.8, 0.4, 0.28))
 			_target(c, view.cam.unproject_position(at), absf(view.cam.unproject_position(at + view.cam.global_transform.basis.y * 0.78).y - view.cam.unproject_position(at).y), 1.0)
 		# small side picture, so the distance can still be judged
@@ -1544,7 +1560,7 @@ func _draw_ui(c: CanvasItem) -> void:
 		for b in bells:
 			if b.lit:
 				_target(c, r.position + view.side_cam.unproject_position(view.bell_spot(b)) * k, 22.0, 0.7)
-				if aiming and b == aim_hit:       # this pull will ring it
+				if strong() and b == aim_hit:       # this pull will ring it
 					c.draw_circle(r.position + view.side_cam.unproject_position(view.bell_spot(b)) * k, 21.0, Color(1.0, 0.8, 0.4, 0.4))
 		for p in last_path:
 			var q: Vector2 = r.position + view.side_cam.unproject_position(view.p3(p)) * k
@@ -1556,10 +1572,14 @@ func _draw_ui(c: CanvasItem) -> void:
 			c.draw_circle(r.position + Vector2(62, 13), 4.0, Color("ff8a3c"))
 			c.draw_string(font_ui, r.position + Vector2(72, 19), "上一球路线", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(C_WARM, 0.95))
 		if aiming and pull.length() >= FIRE_PULL:
+			var weak := not strong()
 			var pts := aim_points()
 			for i in pts.size():
 				var q: Vector2 = r.position + view.side_cam.unproject_position(view.p3(pts[i])) * k
 				if not r.grow(-4).has_point(q):
+					continue
+				if weak:                          # not far enough yet: a faint line
+					c.draw_circle(q, 1.8, Color(1, 1, 1, 0.5))
 					continue
 				c.draw_circle(q, 4.0, Color(0.03, 0.04, 0.06, 0.75))
 				c.draw_circle(q, 2.6, Color.WHITE if absf(aim_winds[i]) < 15.0 else (Hud.FWD if aim_winds[i] > 0.0 else Hud.BACK))
@@ -1568,6 +1588,9 @@ func _draw_ui(c: CanvasItem) -> void:
 		c.draw_string(font_ui, r.position + Vector2(7, 19), "侧面", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(C_WARM, 0.95))
 	if state == S.PLAY and aiming and pull.length() > 4.0:
 		_power_bar(c, Vector2(W / 2, H - 40), pull.length() / MAX_PULL)
+	if state == S.PLAY and aiming and pull.length() >= FIRE_PULL and not strong():
+		c.draw_string_outline(font_ui, Vector2(W / 2 - 200, H - 58), "再拉多一点，过了白线才会射", HORIZONTAL_ALIGNMENT_CENTER, 400, 18, 5, Color(0.02, 0.03, 0.05, 0.8))
+		c.draw_string(font_ui, Vector2(W / 2 - 200, H - 58), "再拉多一点，过了白线才会射", HORIZONTAL_ALIGNMENT_CENTER, 400, 18, Color(C_WARM, 0.95))
 	if state == S.PLAY and aiming and put_back:
 		var r := Rect2(W / 2 - 190, H - 92, 380, 50)
 		c.draw_rect(r, Color(C_BEIGE, 0.88))
@@ -1630,7 +1653,7 @@ func find_shot(b: Node2D) -> Vector2:
 	# a good shot still rings the bell when it is pulled a little wrong, so count the neighbours too
 	var good := {}
 	for ang in range(-82, 14, 2):
-		for pw in range(48, 101, 4):
+		for pw in range(72, 101, 4):          # like the camera: 70 % and more
 			path_points(Vector2.from_angle(deg_to_rad(ang)) * MAX_PULL * pw / 100.0)
 			if aim_hit == b:
 				good[Vector2i(ang, pw)] = true

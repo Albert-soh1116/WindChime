@@ -31,7 +31,7 @@
 
 主页按「游戏设置」，或游戏里按 退出 → 游戏设置：
 
-- **操作方式**：鼠标、真弹弓、手势（用摄像头，手里拿一个颜色鲜艳的东西来拉弓，还在测试中）
+- **操作方式**：鼠标、真弹弓、手势（用摄像头认你的手，捏住手指拉弓、张开发射，可以选左手或右手、调灵敏度，还在测试中。下载版 v1.3 的手势还是旧的，新的要从源文件运行）
 - **画面**：第一视角或侧面，镜头跟着珠子飞，画面和风铃跟着鼠标动
 - **RGB 灯**：接上 Arduino 灯，颜色跟着拉弓的力度，青 → 黄 → 橙 → 红。[Arduino 程序和接线图](camera_sling/WindChime_RGB)（还没用真的灯测过）
 
@@ -43,7 +43,7 @@
 ## 修改游戏
 
 用 Godot 4.7 打开（导入）这个文件夹，等它把图片和声音准备好，再按 ▶ 运行。也可以双击 `Play.bat`，第一次会先准备几分钟。
-手势、真弹弓和 RGB 灯要先装 Python，再运行：`pip install opencv-contrib-python pillow numpy pyserial`
+手势、真弹弓和 RGB 灯要先装 Python，再运行：`pip install mediapipe opencv-contrib-python pillow numpy pyserial`
 场景是运行时用代码搭出来的，所以编辑画面里看起来是空的。
 关卡在 `main.gd` 的 `LEVELS`，场景在 `places.gd`，灯光在 `view3d.gd`。更多说明在 [README.txt](README.txt)。
 
@@ -56,4 +56,5 @@
 - 乌鸦和橘猫：AI 生成的写实图片
 - 兔子吉祥物和 PT UM 钥匙扣：用 Blender 为这个项目制作（`tools/mascot_blender.py`、`tools/keychain_blender.py`）
 - 兔子讲解声音：微软 Edge 朗读（晓伊 Xiaoyi）生成
+- 认手的模型：[Google MediaPipe](https://github.com/google-ai-edge/mediapipe)（Apache 2.0）
 - 游戏引擎：[Godot Engine](https://godotengine.org)（MIT）

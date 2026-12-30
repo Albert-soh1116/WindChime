@@ -25,13 +25,15 @@ REAL SLINGSHOT WITH A CAMERA (optional)
 
 GAME SETTINGS (游戏设置: home page button, or in the pause panel)
 - 操作方式: 鼠标 / 真弹弓 / 手势. 手势 = hand tracker: the webcam watches your hand (camera_sling/hand_camera.py,
-  OpenCV only). 认彩色东西 (default, easiest): a brightly coloured thing in the hand, colour learned with 校准颜色.
-  认皮肤: the bare hand by skin colour. Hold still = grab, move back = pull, hold still 1 s (or flick right) = shoot. The camera starts by itself when 手势 is chosen.
+  Google MediaPipe, model hand_landmarker.task). Pinch thumb and index finger (or make a fist) = hold,
+  move the hand back = pull, open the fingers = shoot. The camera starts by itself when 手势 is chosen.
+  左手 / 右手 = only this hand plays, the other one is ignored.
+  灵敏度 低 / 中 / 高 = how far the hand must move (高: a small pull is enough).
 - 画面视角 第一视角 / 侧面, 运镜跟球 on / off, 鼠标互动 on / off (picture leans with the mouse, bells swing when touched).
 - RGB 灯 on / off: an Arduino Uno with 8 WS2812B on D6 (sketch and wiring: camera_sling/WindChime_RGB). The colour follows the
   pull: cyan -> yellow -> orange -> red. camera_sling/rgb_light.py (needs pyserial) finds it on the USB port.
 - Green text = found. Saved in user://settings.cfg (options.gd). Helper programs: helper.gd.
-- From source these need Python: pip install opencv-contrib-python pillow numpy pyserial. The exported game brings them along.
+- From source these need Python: pip install mediapipe opencv-contrib-python pillow numpy pyserial. The exported game brings them along.
 
 LEVEL PICKER
 - Home page button 选择关卡: five cards, start any act. Card pictures: art/levels (made with --thumbs=DIR).

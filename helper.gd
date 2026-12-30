@@ -17,6 +17,7 @@ var beat := 0.0
 var started := 0.0
 var tex: ImageTexture      # small live picture (hand tracker, only while the settings page is open)
 var problem := ""
+var also := ""             # one more line sent with every sign of life, such as "sens high"
 var extra: Array = []      # more words for the program (tests use other ports)
 
 func _init(n: String, cmd: int, st: int) -> void:
@@ -73,6 +74,8 @@ func update(delta: float, watching := false) -> void:
 	if beat > 0.5:
 		beat = 0.0
 		send("alive 1" if watching else "alive 0")
+		if also != "":
+			send(also)
 	var jpg := PackedByteArray()
 	while inp.get_available_packet_count() > 0:
 		var p := inp.get_packet()

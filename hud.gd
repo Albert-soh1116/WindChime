@@ -77,6 +77,7 @@ func draw_play(c: CanvasItem) -> void:
 			c.draw_arc(p, 7.6, 0, TAU, 20, Color(PALE, 0.35 * a), 1.3, true)
 	_bells(c, a)
 	_wind(c, a)
+	_camera(c, a)
 
 ## The bells of this act, top right. In the cave they carry their number.
 func _bells(c: CanvasItem, a: float) -> void:
@@ -136,6 +137,40 @@ func _wind(c: CanvasItem, a: float) -> void:
 		if left < 1.5:          # about to turn: the line blinks
 			c.draw_line(m - Vector2(half, 0), m + Vector2(half, 0), Color(nc, (0.5 + 0.5 * sin(left * 18.0)) * a), 2.0, true)
 
+## The live camera picture, top left under the wind gauge. Only with the real slingshot or the hand.
+const CAM := Rect2(58, 112, 220, 165)
+
+func _camera(c: CanvasItem, a: float) -> void:
+	var sling: bool = game.opt.control == "sling"
+	if sling and game.setup.pid <= 0 or not sling and not (game.opt.control == "hand" and game.hand.on):
+		return                              # mouse, or the camera program has its own window
+	var tex: Texture2D
+	var info: Dictionary
+	if sling:
+		tex = game.setup.mini if game.setup.t - game.setup.mini_t < 2.0 else null
+		info = game.setup.info
+	else:
+		tex = game.hand.tex if game.hand.alive() else null
+		info = game.hand.info
+	var sees: bool = tex != null and info.get("ok", false) and info.get("sees" if sling else "hand", false)
+	var col := Color("8fe08a") if sees else Color("ff9a7a")
+	c.draw_rect(CAM.grow(3), Color(0.02, 0.03, 0.04, 0.85 * a))
+	var word := ""
+	if tex == null:
+		word = "摄像头连接中……"
+	else:
+		c.draw_texture_rect(tex, CAM, false, Color(1, 1, 1, 0.94 * a))
+		if not info.get("ok", false):
+			word = "摄像头没有画面"
+		elif sling and int(info.get("step", 0)) != 4:
+			word = "还没设定好弹弓"
+		elif not sees:
+			word = "看不到弹弓" if sling else ("请用%s" if info.get("other", false) else "看不到%s") % game.opt.hand_word()
+	if word != "":
+		c.draw_rect(Rect2(CAM.position.x, CAM.end.y - 28, CAM.size.x, 28), Color(INK, 0.72 * a))
+		c.draw_string(game.font_ui, Vector2(CAM.position.x, CAM.end.y - 8), word, HORIZONTAL_ALIGNMENT_CENTER, CAM.size.x, 16, Color(PALE, a))
+	c.draw_rect(CAM.grow(3), Color(col, 0.8 * a), false, 1.6)
+
 # ------------------------------------------------------------------ chapter card, results, end
 
 func _ease(t: float) -> float:
@@ -173,7 +208,7 @@ func draw_intro(c: CanvasItem) -> void:
 	var lines: Array = game._wrap(tip, 760.0, 24)
 	for i in lines.size():
 		_mid(c, game.font_ui, lines[i], H - 138 + i * 32 - (lines.size() - 1) * 16, 24, Color(PALE, ta))
-	_mid(c, game.font_title, "拉一下弹弓，开始" if game.sling_words() else "点击开始", H - 76, 25, Color("f3cf8a", ta * (0.8 + 0.2 * sin(t * 3.0))))
+	_mid(c, game.font_title, "拉满弹弓再放手，开始" if game.sling_words() else "点击开始", H - 76, 25, Color("f3cf8a", ta * (0.8 + 0.2 * sin(t * 3.0))))
 
 ## The PT mascot, bottom right: the little 3D picture from mascot.gd, with a soft shadow under it.
 func draw_mascot(c: CanvasItem) -> void:
@@ -226,7 +261,7 @@ func draw_result(c: CanvasItem) -> void:
 		_stars(c, Vector2(game.W / 2, y + 196), game.stars[game.level], t)
 	else:
 		_mid(c, game.font_title, "还有 %d 个风铃没响" % game.bells_left(), y + 206, 28, Color(PALE, a))
-	_mid(c, game.font_title, "拉一下弹弓，继续" if game.sling_words() else "点击继续", H - 86, 25, Color("f3cf8a", a * (0.8 + 0.2 * sin(t * 3.0))))
+	_mid(c, game.font_title, "拉满弹弓再放手，继续" if game.sling_words() else "点击继续", H - 86, 25, Color("f3cf8a", a * (0.8 + 0.2 * sin(t * 3.0))))
 
 func draw_end(c: CanvasItem) -> void:
 	var t: float = game.shown_t

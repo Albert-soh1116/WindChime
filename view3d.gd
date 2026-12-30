@@ -513,6 +513,7 @@ func _more_materials() -> void:
 	M["dot_fwd"] = _glow(Color("ffc24a"), 2.2)
 	M["dot_back"] = _glow(Color("5ab4ff"), 2.2)
 	M["dot"] = _glow(Color("f4f2ea"), 1.8)
+	M["dot_weak"] = _glow(Color("b9bcc0"), 0.7)
 
 func _make_courtyard() -> void:
 	# a stone terrace above the water, with a railing around it
@@ -1924,6 +1925,7 @@ func _update_bead(delta: float) -> void:
 	# the short aim line
 	var k := 0
 	if game.aiming and game.pull.length() >= game.FIRE_PULL:
+		var weak: bool = not game.strong()        # camera, not pulled far enough yet: a faint line
 		var pts: Array = game.aim_points()
 		for i in pts.size():
 			var p: Vector2 = pts[i]
@@ -1936,6 +1938,9 @@ func _update_bead(delta: float) -> void:
 			var w2: float = game.aim_winds[i]
 			dots[k].material_override = M["dot"] if absf(w2) < 15.0 else (M["dot_fwd"] if w2 > 0.0 else M["dot_back"])
 			dots[k].scale = Vector3.ONE * (0.4 if dots[k].position.distance_to(p3(game.chime.bell_center())) < 0.85 else 1.0)     # do not cover the bells
+			if weak:
+				dots[k].material_override = M["dot_weak"]
+				dots[k].scale *= 0.6
 			k += 1
 	for i in range(k, dots.size()):
 		dots[i].visible = false
