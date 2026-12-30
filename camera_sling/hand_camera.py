@@ -17,7 +17,7 @@ import numpy as np
 
 FROZEN = getattr(sys, "frozen", False)          # packed as hand_camera.exe for the exported game
 HERE = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
-MODEL = os.path.join(HERE, "hand_landmarker.task")
+MODEL = os.path.join(getattr(sys, "_MEIPASS", HERE), "hand_landmarker.task")      # packed: in the folder _internal
 PORT = 4765          # pull / fire / idle / hi -> game
 CMD_PORT = 4768      # alive / quit / next (camera) / sens (灵敏度, left or right) <- game
 VIEW_PORT = 4769     # small picture and state -> settings page
@@ -25,6 +25,7 @@ for _a in sys.argv:  # tests: --ports=4865 moves all three by +100
     if _a.startswith("--ports="):
         _d = int(_a.split("=")[1]) - PORT
         PORT, CMD_PORT, VIEW_PORT = PORT + _d, CMD_PORT + _d, VIEW_PORT + _d
+PHOTO = next((a[8:] for a in sys.argv if a.startswith("--photo=")), "")      # tests: a photo instead of the camera
 WIDTH, HEIGHT = 640, 480
 
 GRAB = 0.42          # thumb tip to index tip, in hand sizes: closer = holding
@@ -109,7 +110,24 @@ class Hand:
         return int(round(100 * min(1.0, float(np.linalg.norm(self.pull))))) if self.holding else 0
 
 
+class Photo:
+    """Stands in for the camera, to check the packed program without switching a camera on."""
+    def read(self):
+        time.sleep(1 / 30)
+        frame = np.full((HEIGHT, WIDTH, 3), 120, np.uint8)
+        im = cv2.imdecode(np.fromfile(PHOTO, np.uint8), cv2.IMREAD_COLOR)
+        k = min(300 / im.shape[0], 400 / im.shape[1])
+        im = cv2.resize(im, None, fx=k, fy=k)
+        frame[90:90 + im.shape[0], 120:120 + im.shape[1]] = im
+        return True, frame
+
+    def release(self):
+        pass
+
+
 def open_camera(index):
+    if PHOTO:
+        return Photo()
     cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)
     cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, WIDTH)
@@ -121,8 +139,10 @@ def open_camera(index):
 
 def _landmarker(video, sure):
     from mediapipe.tasks.python import vision, BaseOptions
+    with open(MODEL, "rb") as fh:                          # MediaPipe itself cannot open a path with Chinese letters
+        model = fh.read()
     opt = vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=MODEL),
+        base_options=BaseOptions(model_asset_buffer=model),
         running_mode=vision.RunningMode.VIDEO if video else vision.RunningMode.IMAGE, num_hands=1,
         min_hand_detection_confidence=sure, min_hand_presence_confidence=sure, min_tracking_confidence=sure)
     return vision.HandLandmarker.create_from_options(opt)
@@ -342,6 +362,8 @@ def run_in_game():
         s = Session()
     except Exception as e:                                  # the settings page shows it instead of a silent stop
         state({"error": "%s: %s" % (type(e).__name__, e)})
+        if FROZEN:
+            sys.exit(1)                                     # no Windows error box over the game
         raise
     alive, watching, sent = time.perf_counter(), False, 0.0
     while True:
