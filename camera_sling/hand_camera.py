@@ -37,6 +37,9 @@ FIST_OPEN = 0.8      # further = the fist opened
 SENS = {"high": (0.55, 1.5), "mid": (1.0, 1.9), "low": (1.6, 2.3)}
 REST = 0.08          # smaller moves than this count as not moved
 LOST = 0.45          # seconds without a hand while holding: the shot is dropped, not fired
+# 手掌大小: wrist to the middle knuckle, in pixels of the 640 x 480 picture. Outside these two the hand is left out.
+HAND_MIN = 30        # smaller = too far away (people walking by). Raise it, e.g. 50, so only a near hand plays
+HAND_MAX = 200       # bigger = too close to the camera
 
 
 class Hand:
@@ -201,6 +204,11 @@ class Finder:
         pts = np.array([[x0 + q.x * w, y0 + q.y * h] for q in res.hand_landmarks[0]], float)
         lo, hi = pts.min(0), pts.max(0)
         mid, size = (lo + hi) / 2, float(max(hi - lo))
+        palm = float(np.linalg.norm(pts[9] - pts[0]))
+        if not self.locked and not HAND_MIN <= palm <= HAND_MAX:      # never in the middle of a pull
+            self.cover = [int(max(0, v)) for v in (lo[0], lo[1], hi[0], hi[1])]      # the next search finds another hand
+            self.cover_t = now
+            return None
         # MediaPipe names the hand as if the picture were not mirrored, but ours is (checked with photos)
         ours = {"Left": "right", "Right": "left"}.get(res.handedness[0][0].category_name) == self.side
         same = (self.near is not None and now - self.near_t < 1.2
